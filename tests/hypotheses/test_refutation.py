@@ -1,7 +1,7 @@
 import pandas as pd
 
 from urban_accessibility_ml.config import THRESHOLDS
-from urban_accessibility_ml.modeling.hypotheses import (
+from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     MODELS,
     models_below,

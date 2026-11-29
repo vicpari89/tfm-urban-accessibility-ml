@@ -5,7 +5,7 @@ import pandas as pd
 import seaborn as sns
 
 from urban_accessibility_ml.config import THRESHOLDS
-from urban_accessibility_ml.modeling.hypotheses import (
+from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
     MODELS,

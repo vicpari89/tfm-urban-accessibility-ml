@@ -10,7 +10,7 @@ from urban_accessibility_ml.config import (
     PROFILES,
     THRESHOLDS,
 )
-from urban_accessibility_ml.modeling.hypotheses import STRATEGIES
+from urban_accessibility_ml.hypotheses.refutation import STRATEGIES
 from urban_accessibility_ml.plotting.plots import SERIES, save_figure, use_style
 
 SUBSETS = [feature_set for feature_set in FEATURE_SETS if feature_set != "completo"]
