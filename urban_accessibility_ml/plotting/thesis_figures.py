@@ -7,7 +7,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from urban_accessibility_ml.config import CLEARLY_INFERIOR_RATIO, PROFILES, THRESHOLDS
+from urban_accessibility_ml.config import (
+    CLEARLY_INFERIOR_RATIO,
+    FEATURE_SETS,
+    PROFILES,
+    THRESHOLDS,
+)
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
@@ -49,6 +54,18 @@ PROFILE_LABELS = {
     "sensorial": "sensorial",
     "cognitiva": "cognitivo",
 }
+MODEL_LABELS = {
+    "logistic_regression": "regresión logística",
+    "random_forest": "random forest",
+    "xgboost_balanced": "XGBoost",
+    "lightgbm": "LightGBM",
+}
+MODEL_FILES = {
+    "logistic_regression": "regresion_logistica",
+    "random_forest": "random_forest",
+    "xgboost_balanced": "xgboost",
+    "lightgbm": "lightgbm",
+}
 LIMIT = f"{CLEARLY_INFERIOR_RATIO * 100:.0f} %"  # "80 %"
 
 
@@ -61,6 +78,11 @@ def body_figure(func):
             return func(*args, **kwargs)
 
     return wrapper
+
+
+def comma(value: float, digits: int = 2) -> str:
+    """A number with a decimal comma."""
+    return f"{value:.{digits}f}".replace(".", ",")
 
 
 def threshold_text(threshold: int) -> str:
@@ -194,3 +216,72 @@ def figure_threshold_maps(summaries: dict[int, pd.DataFrame]) -> None:
                 "En gris, conjunto sin dimensiones", loc="right", fontsize=8, color="#4A4D5C"
             )
         save(fig, f"robustez_umbral_{hypothesis.lower()}")
+
+
+# -- Heat maps of macro F1 with respect to "completo" -------------------------------------------
+
+
+def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
+    """One map per model: macro F1 of each set over that of "completo" (colour saturated at 1.0, real value shown)."""
+    subsets = [f for f in FEATURE_SETS if f != "completo"]
+    stacked = pd.concat([s.assign(threshold=t) for t, s in summaries.items()])
+    reference = (
+        stacked[stacked["feature_set"] == "completo"]
+        .drop_duplicates(["strategy", "profile", "model"])[
+            ["strategy", "profile", "model", "f1_macro_mean"]
+        ]
+        .rename(columns={"f1_macro_mean": "completo"})
+    )
+    data = stacked[stacked["feature_set"] != "completo"].merge(
+        reference, on=["strategy", "profile", "model"]
+    )
+    data["ratio"] = data["f1_macro_mean"] / data["completo"]
+    for model in MODELS:
+        heat = data[data["model"] == model].pivot_table(
+            index=["strategy", "profile"], columns=["threshold", "feature_set"], values="ratio"
+        )
+        heat = heat.reindex(
+            index=pd.MultiIndex.from_tuples(CASES),
+            columns=pd.MultiIndex.from_product([THRESHOLDS, subsets]),
+        )
+        heat = heat.dropna(axis=1, how="all")
+        shown = heat.clip(upper=1.0)
+        fig, ax = plt.subplots(figsize=(10.5, 6))
+        image = ax.imshow(shown.values, cmap=CMAP_SEC, vmin=0.5, vmax=1.0, aspect="auto")
+        for i in range(heat.shape[0]):
+            for j in range(heat.shape[1]):
+                value = shown.values[i, j]  # saturated, only to choose the colour of the text
+                ax.text(
+                    j,
+                    i,
+                    comma(heat.values[i, j]),
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color="white" if value >= 0.78 else "black",
+                    fontweight="bold" if heat.values[i, j] < CLEARLY_INFERIOR_RATIO else "normal",
+                )
+        short = {"cartografico_aereo": "cart.\ny aéreo", "calle": "calle", "combinado": "comb."}
+        ax.set_xticks(range(heat.shape[1]), [short[fs] for _, fs in heat.columns])
+        ax.set_yticks(
+            range(heat.shape[0]),
+            [f"{STRATEGY_LABELS[s]} · {PROFILE_LABELS[p]}" for s, p in heat.index],
+        )
+        for j in range(1, heat.shape[1]):
+            if heat.columns[j][0] != heat.columns[j - 1][0]:
+                ax.axvline(j - 0.5, color="white", linewidth=3)
+        for i in range(len(PROFILES), heat.shape[0], len(PROFILES)):
+            ax.axhline(i - 0.5, color="white", linewidth=3)
+        for t in THRESHOLDS:
+            positions = [j for j, (u, _) in enumerate(heat.columns) if u == t]
+            ax.text(np.mean(positions), -0.9, threshold_text(t), ha="center", fontweight="bold")
+        ax.set_title(MODEL_LABELS[model], pad=30)
+        ax.tick_params(length=0)
+        ax.grid(False)
+        colorbar = fig.colorbar(image, ax=ax, pad=0.02)
+        colorbar.set_label(
+            "F1 macro respecto a la del conjunto completo\n"
+            "(color saturado en 1,0 para los valores mayores; en negrita, por debajo de 0,8)"
+        )
+        fig.tight_layout()
+        save(fig, f"f1_respecto_a_completo_{MODEL_FILES[model]}")
