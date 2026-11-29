@@ -428,26 +428,43 @@ def draw_case_map(ax, grid: pd.DataFrame, title: str, norm: BoundaryNorm):
     return image
 
 
+# Cases with 0 models below, with 1 to 3 and with 4, expected at the threshold of 50 % in each matrix
+EXPECTED_A = {
+    "tuned": {"H1": (3, 8, 1), "H2": (8, 4, 0)},
+    "default": {"H1": (6, 6, 0), "H2": (11, 1, 0)},
+}
+
+
+def _case_counts(grid: pd.DataFrame) -> tuple[int, int, int]:
+    """Cases with 0 models below, with 1 to 3 and with 4."""
+    counts = grid.values.ravel()
+    return (
+        int((counts == 0).sum()),
+        int(((counts >= 1) & (counts <= 3)).sum()),
+        int((counts == 4).sum()),
+    )
+
+
 @body_figure
-def figure_a(tuned_summary: pd.DataFrame) -> None:
+def figure_a(summary: pd.DataFrame, matrix: str = "tuned") -> None:
     """Figure A: models (of 4) below 80 % of "completo" per strategy and profile, H1 and H2 = H5 at 50 %."""
-    h1 = _models_below_grid(tuned_summary, HYPOTHESES["H1"])
-    h2 = _models_below_grid(tuned_summary, HYPOTHESES["H2"])
-    h5 = _models_below_grid(tuned_summary, HYPOTHESES["H5"])
+    h1 = _models_below_grid(summary, HYPOTHESES["H1"])
+    h2 = _models_below_grid(summary, HYPOTHESES["H2"])
+    h5 = _models_below_grid(summary, HYPOTHESES["H5"])
     assert h2.equals(h5), "calle and combinado must be the same with the threshold of 50 %"
-    counts = h1.values.ravel()
-    assert (
-        (counts == 0).sum() == 3
-        and ((counts >= 1) & (counts <= 3)).sum() == 8
-        and (counts == 4).sum() == 1
-    ), "H1 must have 3 cases in 0, 8 between 1 and 3 and 1 in 4"
+    for name, grid in [("H1", h1), ("H2", h2)]:
+        expected = EXPECTED_A[matrix][name]
+        assert _case_counts(grid) == expected, (
+            f"{name} ({matrix}) must have {expected} cases in 0, between 1 and 3 and in 4, "
+            f"not {_case_counts(grid)}"
+        )
     norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
     fig, axes = plt.subplots(1, 2, figsize=(BODY_WIDTH + 0.8, 2.6), sharey=True)
     image = draw_case_map(axes[0], h1, HYPOTHESIS_TITLES["H1"], norm)
     draw_case_map(axes[1], h2, "H2 y H5 (calle y combinado)", norm)
     colorbar = fig.colorbar(image, ax=axes, ticks=range(len(MODELS) + 1), shrink=0.85, pad=0.02)
     colorbar.set_label(f"Modelos (de {len(MODELS)}) por debajo\ndel {LIMIT} del conjunto completo")
-    save(fig, "mapa_casos_h1_h2_h5_umbral_50")
+    save(fig, "mapa_casos_h1_h2_h5_umbral_50" + ("" if matrix == "tuned" else "_defecto"))
 
 
 # -- Figure B (6.4) -----------------------------------------------------------------------------
@@ -504,6 +521,11 @@ def main() -> None:
     tuned, sensitivity = load_results()
     summaries = summaries_by_threshold(tuned, sensitivity)
     figure_a(summaries[50])
+    default = summarize_folds(
+        pd.read_csv(RESULTS / "experiment-matrix-default.csv"),
+        ["strategy", "feature_set", "profile", "model"],
+    )
+    figure_a(default, "default")
     figure_b(save_h3(sensitivity)["h3-estado-por-caso"])
     dimensions_table()
     figure_bars(summaries)
