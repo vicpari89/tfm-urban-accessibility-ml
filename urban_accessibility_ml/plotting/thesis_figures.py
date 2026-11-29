@@ -2,17 +2,22 @@
 
 import functools
 
+from matplotlib.colors import BoundaryNorm
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from urban_accessibility_ml.config import THRESHOLDS
+from urban_accessibility_ml.config import CLEARLY_INFERIOR_RATIO, PROFILES, THRESHOLDS
 from urban_accessibility_ml.hypotheses.refutation import (
+    CASES,
     HYPOTHESES,
+    MODELS,
     STATES,
+    STRATEGIES,
+    models_below_grid,
     verdict_counts,
 )
-from urban_accessibility_ml.plotting.plots import save_figure, sequential_colors
+from urban_accessibility_ml.plotting.plots import CMAP_SEC, save_figure, sequential_colors
 from urban_accessibility_ml.preprocessing.features import sensitivity_sets
 
 FOLDER = "memoria"
@@ -33,6 +38,18 @@ HYPOTHESIS_TITLES = {
     "H2": "H2 (calle)",
     "H5": "H5 (combinado)",
 }
+STRATEGY_LABELS = {
+    "within_city": "dentro de la ciudad",
+    "mixed": "mezclada",
+    "cross_city": "entre ciudades",
+}
+PROFILE_LABELS = {
+    "global": "global",
+    "funcional": "funcional",
+    "sensorial": "sensorial",
+    "cognitiva": "cognitivo",
+}
+LIMIT = f"{CLEARLY_INFERIOR_RATIO * 100:.0f} %"  # "80 %"
 
 
 def body_figure(func):
@@ -118,3 +135,62 @@ def figure_bars(summaries: dict[int, pd.DataFrame]) -> None:
     fig.legend(handles, names, loc="lower center", ncol=len(names), frameon=False)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     save(fig, "reparto_casos_por_umbral")
+
+
+# -- Detail by threshold and case (H1, H2 and H5) ------------------------------------------------
+
+
+def figure_threshold_maps(summaries: dict[int, pd.DataFrame]) -> None:
+    """One map per hypothesis: models below 80 % in each case (columns) and threshold (rows)."""
+    norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
+    for hypothesis, feature_set in HYPOTHESES.items():
+        grid = models_below_grid(summaries, hypothesis)
+        fig, ax = plt.subplots(figsize=(7.2, 3.2))
+        ax.set_facecolor("#D9D9D9")  # grey: the set is empty
+        image = ax.imshow(
+            np.ma.masked_invalid(grid.values), cmap=CMAP_SEC, norm=norm, aspect="auto"
+        )
+        for i in range(grid.shape[0]):
+            for j in range(grid.shape[1]):
+                value = grid.values[i, j]
+                if not np.isnan(value):
+                    ax.text(
+                        j,
+                        i,
+                        str(int(value)),
+                        ha="center",
+                        va="center",
+                        fontweight="bold",
+                        color="white" if value >= 2 else "black",
+                    )
+        labels = threshold_labels(feature_set)
+        ax.set_yticks(range(len(THRESHOLDS)), [labels[t] for t in THRESHOLDS])
+        ax.set_xticks(range(len(CASES)), [PROFILE_LABELS[p] for _, p in CASES], rotation=90)
+        for k, strategy in enumerate(STRATEGIES):
+            ax.text(
+                k * len(PROFILES) + (len(PROFILES) - 1) / 2,
+                -0.75,
+                STRATEGY_LABELS[strategy],
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+            )
+        for x in (3.5, 7.5):
+            ax.axvline(x, color="black", linewidth=1)
+        ax.set_xticks(np.arange(-0.5, len(CASES)), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(THRESHOLDS)), minor=True)
+        ax.grid(which="minor", color="#CCCCCC", linewidth=0.8)
+        ax.grid(which="major", visible=False)
+        ax.tick_params(which="both", length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        ax.set_title(HYPOTHESIS_TITLES[hypothesis], pad=22)
+        colorbar = fig.colorbar(image, ax=ax, ticks=range(len(MODELS) + 1), pad=0.02)
+        colorbar.set_label(
+            f"Modelos (de {len(MODELS)}) por debajo\ndel {LIMIT} del conjunto completo"
+        )
+        if grid.isna().any().any():
+            ax.set_xlabel(
+                "En gris, conjunto sin dimensiones", loc="right", fontsize=8, color="#4A4D5C"
+            )
+        save(fig, f"robustez_umbral_{hypothesis.lower()}")
