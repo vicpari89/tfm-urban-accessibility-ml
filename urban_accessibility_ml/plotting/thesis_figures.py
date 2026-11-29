@@ -19,6 +19,7 @@ from urban_accessibility_ml.hypotheses.refutation import (
     MODELS,
     STATES,
     STRATEGIES,
+    models_below,
     models_below_grid,
     verdict_counts,
 )
@@ -356,3 +357,63 @@ def figure_f1_by_set(tuned: pd.DataFrame) -> None:
             color="#4A4D5C",
         )
         save(fig, f"f1_macro_por_conjunto_{MODEL_FILES[model]}")
+
+
+# -- Figure A (6.1) -----------------------------------------------------------------------------
+
+
+def _models_below_grid(summary: pd.DataFrame, feature_set: str) -> pd.DataFrame:
+    """Number of models below 80 % per strategy (rows) and profile (columns)."""
+    count = models_below(summary, feature_set).sum(axis=1)
+    return count.unstack("profile").reindex(index=STRATEGIES, columns=PROFILES)
+
+
+def draw_case_map(ax, grid: pd.DataFrame, title: str, norm: BoundaryNorm):
+    """A map of 3 strategies x 4 profiles with the number of models below 80 % in each cell."""
+    image = ax.imshow(grid.values, cmap=CMAP_SEC, norm=norm, aspect="auto")
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            value = int(grid.values[i, j])
+            ax.text(
+                j,
+                i,
+                str(value),
+                ha="center",
+                va="center",
+                fontsize=8,
+                color="white" if value >= 2 else "black",
+                fontweight="bold",
+            )
+    ax.set_xticks(range(grid.shape[1]), [PROFILE_LABELS[p] for p in grid.columns])
+    ax.set_yticks(range(grid.shape[0]), [STRATEGY_LABELS[s] for s in grid.index])
+    ax.set_xticks(np.arange(-0.5, grid.shape[1]), minor=True)
+    ax.set_yticks(np.arange(-0.5, grid.shape[0]), minor=True)
+    ax.grid(which="minor", color="#CCCCCC", linewidth=1)
+    ax.grid(which="major", visible=False)
+    ax.tick_params(which="both", length=0)
+    ax.set_title(title)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    return image
+
+
+@body_figure
+def figure_a(tuned_summary: pd.DataFrame) -> None:
+    """Figure A: models (of 4) below 80 % of "completo" per strategy and profile, H1 and H2 = H5 at 50 %."""
+    h1 = _models_below_grid(tuned_summary, HYPOTHESES["H1"])
+    h2 = _models_below_grid(tuned_summary, HYPOTHESES["H2"])
+    h5 = _models_below_grid(tuned_summary, HYPOTHESES["H5"])
+    assert h2.equals(h5), "calle and combinado must be the same with the threshold of 50 %"
+    counts = h1.values.ravel()
+    assert (
+        (counts == 0).sum() == 3
+        and ((counts >= 1) & (counts <= 3)).sum() == 8
+        and (counts == 4).sum() == 1
+    ), "H1 must have 3 cases in 0, 8 between 1 and 3 and 1 in 4"
+    norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
+    fig, axes = plt.subplots(1, 2, figsize=(BODY_WIDTH + 0.8, 2.6), sharey=True)
+    image = draw_case_map(axes[0], h1, HYPOTHESIS_TITLES["H1"], norm)
+    draw_case_map(axes[1], h2, "H2 y H5 (calle y combinado)", norm)
+    colorbar = fig.colorbar(image, ax=axes, ticks=range(len(MODELS) + 1), shrink=0.85, pad=0.02)
+    colorbar.set_label(f"Modelos (de {len(MODELS)}) por debajo\ndel {LIMIT} del conjunto completo")
+    save(fig, "mapa_casos_h1_h2_h5_umbral_50")
