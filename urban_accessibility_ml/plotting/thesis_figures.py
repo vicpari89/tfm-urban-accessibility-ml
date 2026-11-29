@@ -18,6 +18,7 @@ from urban_accessibility_ml.config import (
     REPORTS_DIR,
     THRESHOLDS,
 )
+from urban_accessibility_ml.hypotheses.f1_loss import save_f1_loss
 from urban_accessibility_ml.hypotheses.h3 import save_h3
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
@@ -580,6 +581,7 @@ def main() -> None:
     figure_heatmaps(summaries)
     figure_f1_by_set(tuned)
     figure_f1_percentage(tuned, default_results)
+    save_f1_loss(tuned, default_results)
 
 
 if __name__ == "__main__":
