@@ -1,6 +1,6 @@
 import pandas as pd
 
-from urban_accessibility_ml.plotting.hypothesis_plots import threshold_label
+from urban_accessibility_ml.plotting.hypotheses_plots import threshold_label
 
 
 def test_threshold_label_marks_empty_sets_and_repeated_ones():
