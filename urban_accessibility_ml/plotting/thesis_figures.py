@@ -7,7 +7,6 @@ python -m urban_accessibility_ml.plotting.thesis_figures
 import functools
 
 from matplotlib.colors import BoundaryNorm
-from matplotlib.lines import Line2D
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -32,7 +31,7 @@ from urban_accessibility_ml.hypotheses.refutation import (
     verdict_counts,
 )
 from urban_accessibility_ml.modeling.evaluate import summarize_folds
-from urban_accessibility_ml.plotting.palettes import SERIE_BASE, SERIES
+from urban_accessibility_ml.plotting.palettes import SERIES
 from urban_accessibility_ml.plotting.plots import (
     CMAP_SEC,
     save_figure,
@@ -455,61 +454,21 @@ def figure_a(tuned_summary: pd.DataFrame) -> None:
 
 
 @body_figure
-def figure_b(differences: pd.DataFrame) -> None:
-    """Figure B: difference of "combinado" with the best of the other two sets, one panel per model."""
-    thresholds = sorted(differences["threshold"].unique())
-    fig, axes = plt.subplots(1, len(MODELS), figsize=(BODY_WIDTH, 3.6), sharey=True)
-    offsets = np.linspace(-0.3, 0.3, len(CASES))
-    for ax, model in zip(axes, MODELS):
-        ax.axhline(0, color=SERIE_BASE, linestyle="--", linewidth=1)
-        for x, t in enumerate(thresholds):
-            data = differences[(differences["threshold"] == t) & (differences["model"] == model)]
-            data = data.set_index(["strategy", "profile"])
-            for (strategy, profile), offset in zip(CASES, offsets):
-                ax.scatter(
-                    x + offset,
-                    data.loc[(strategy, profile), "diferencia"],
-                    s=14,
-                    color=STRATEGY_COLORS[strategy],
-                    marker=MARKERS[profile],
-                    edgecolors="white",
-                    linewidths=0.4,
-                    zorder=3,
-                )
-        ax.set_xticks(
-            range(len(thresholds)),
-            [threshold_text(t).replace("umbral ", "umbral\n") for t in thresholds],
+def figure_b(states: pd.DataFrame) -> None:
+    """Figure B: models (of 4) in which "combinado" improves on the best of the other two sets."""
+    thresholds = sorted(states["threshold"].unique())
+    norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
+    fig, axes = plt.subplots(1, len(thresholds), figsize=(BODY_WIDTH + 0.8, 2.6), sharey=True)
+    for ax, t in zip(axes, thresholds):
+        grid = (
+            states[states["threshold"] == t]
+            .pivot(index="strategy", columns="profile", values="modelos_con_mejora")
+            .reindex(index=STRATEGIES, columns=PROFILES)
         )
-        ax.set_xlim(-0.6, len(thresholds) - 0.4)
-        ax.set_title(MODEL_LABELS[model])
-        ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel(
-        "F1 macro del combinado menos la del mejor\nde los conjuntos cartográfico y aéreo, y calle"
-    )
-    handles = [
-        Line2D(
-            [], [], color=STRATEGY_COLORS[s], marker="o", linestyle="", label=STRATEGY_LABELS[s]
-        )
-        for s in STRATEGIES
-    ]
-    handles += [
-        Line2D([], [], color="#4A4D5C", marker=MARKERS[p], linestyle="", label=PROFILE_LABELS[p])
-        for p in PROFILES
-    ]
-    handles.append(Line2D([], [], color=SERIE_BASE, linestyle="--", label="sin diferencia"))
-    # Two rows: strategies (colour) and the line of 0 above, profiles (marker) below
-    fig.legend(
-        handles=handles[:3] + handles[-1:],
-        loc="lower center",
-        ncol=4,
-        bbox_to_anchor=(0.5, 0.07),
-        frameon=False,
-    )
-    fig.legend(
-        handles=handles[3:-1], loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.0), frameon=False
-    )
-    fig.tight_layout(rect=(0, 0.16, 1, 1))
-    save(fig, "h3_diferencia_combinado_por_modelo")
+        image = draw_case_map(ax, grid, threshold_text(t).capitalize(), norm)
+    colorbar = fig.colorbar(image, ax=axes, ticks=range(len(MODELS) + 1), shrink=0.85, pad=0.02)
+    colorbar.set_label(f"Modelos (de {len(MODELS)}) en los que\ncombinado mejora")
+    save(fig, "h3_mejora_combinado_por_caso")
 
 
 # -- Dimensions of each set ------------------------------------------------------------------
@@ -545,7 +504,7 @@ def main() -> None:
     tuned, sensitivity = load_results()
     summaries = summaries_by_threshold(tuned, sensitivity)
     figure_a(summaries[50])
-    figure_b(save_h3(sensitivity)["h3-diferencias"])
+    figure_b(save_h3(sensitivity)["h3-estado-por-caso"])
     dimensions_table()
     figure_bars(summaries)
     figure_threshold_maps(summaries)
