@@ -1,4 +1,8 @@
-"""Figures of chapter 6 of the thesis, in Spanish, to reports/figures/memoria/."""
+"""
+Figures of chapter 6 of the thesis, in Spanish, to reports/figures/memoria/.
+
+python -m urban_accessibility_ml.plotting.thesis_figures
+"""
 
 import functools
 
@@ -15,6 +19,7 @@ from urban_accessibility_ml.config import (
     REPORTS_DIR,
     THRESHOLDS,
 )
+from urban_accessibility_ml.hypotheses.h3 import save_h3
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
@@ -23,11 +28,17 @@ from urban_accessibility_ml.hypotheses.refutation import (
     STRATEGIES,
     models_below,
     models_below_grid,
+    summaries_by_threshold,
     verdict_counts,
 )
 from urban_accessibility_ml.modeling.evaluate import summarize_folds
 from urban_accessibility_ml.plotting.palettes import SERIE_BASE, SERIES
-from urban_accessibility_ml.plotting.plots import CMAP_SEC, save_figure, sequential_colors
+from urban_accessibility_ml.plotting.plots import (
+    CMAP_SEC,
+    save_figure,
+    sequential_colors,
+    use_style,
+)
 from urban_accessibility_ml.preprocessing.features import sensitivity_sets
 
 RESULTS = REPORTS_DIR / "results"
@@ -511,3 +522,29 @@ def dimensions_table(folder=RESULTS) -> pd.DataFrame:
     wide.index.name = "umbral"
     wide.to_csv(folder / "dimensiones-por-umbral.csv")
     return wide
+
+
+def load_results() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(tuned matrix, sensitivity.csv), the two files written by make experiments / sensitivity."""
+    return (
+        pd.read_csv(RESULTS / "experiment-matrix-tuned.csv"),
+        pd.read_csv(RESULTS / "sensitivity.csv"),
+    )
+
+
+def main() -> None:
+    """Draw every figure of chapter 6."""
+    use_style()
+    tuned, sensitivity = load_results()
+    summaries = summaries_by_threshold(tuned, sensitivity)
+    figure_a(summaries[50])
+    figure_b(save_h3(sensitivity)["h3-diferencias"])
+    dimensions_table()
+    figure_bars(summaries)
+    figure_threshold_maps(summaries)
+    figure_heatmaps(summaries)
+    figure_f1_by_set(tuned)
+
+
+if __name__ == "__main__":
+    main()
