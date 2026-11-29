@@ -12,6 +12,7 @@ from urban_accessibility_ml.config import (
     CLEARLY_INFERIOR_RATIO,
     FEATURE_SETS,
     PROFILES,
+    REPORTS_DIR,
     THRESHOLDS,
 )
 from urban_accessibility_ml.hypotheses.refutation import (
@@ -29,6 +30,7 @@ from urban_accessibility_ml.plotting.palettes import SERIE_BASE, SERIES
 from urban_accessibility_ml.plotting.plots import CMAP_SEC, save_figure, sequential_colors
 from urban_accessibility_ml.preprocessing.features import sensitivity_sets
 
+RESULTS = REPORTS_DIR / "results"
 FOLDER = "memoria"
 DPI = 300
 BODY_WIDTH = (
@@ -41,6 +43,15 @@ BODY_RC = {  # 8 pt for labels and numbers, 9 pt for the titles of the panels
     "ytick.labelsize": 8,
     "legend.fontsize": 8,
     "axes.titlesize": 9,
+}
+DIMENSION_LABELS = {
+    "pendiente": "pendiente",
+    "anchura": "anchura",
+    "pavimento": "pavimento",
+    "cruces": "cruces",
+    "senalizacion": "señalización",
+    "iluminacion": "iluminación",
+    "mobiliario": "mobiliario",
 }
 HYPOTHESIS_TITLES = {
     "H1": "H1 (cartográfico y aéreo)",
@@ -481,3 +492,22 @@ def figure_b(differences: pd.DataFrame) -> None:
     )
     fig.tight_layout(rect=(0, 0.16, 1, 1))
     save(fig, "h3_diferencia_combinado_por_modelo")
+
+
+# -- Dimensions of each set ------------------------------------------------------------------
+
+
+def dimensions_table(folder=RESULTS) -> pd.DataFrame:
+    """Dimensions of each set by threshold, written in reports/results/dimensiones-por-umbral.csv."""
+    table, _ = sensitivity_sets()
+    text = table.assign(
+        dimensions=table["dimensions"].map(
+            lambda dims: ", ".join(DIMENSION_LABELS[d] for d in dims)
+        )
+    )
+    wide = text.pivot(index="threshold", columns="feature_set", values="dimensions")
+    wide = wide.reindex(columns=[f for f in FEATURE_SETS if f != "completo"]).fillna("(vacío)")
+    wide.columns = [SET_LABELS[c] for c in wide.columns]
+    wide.index.name = "umbral"
+    wide.to_csv(folder / "dimensiones-por-umbral.csv")
+    return wide
