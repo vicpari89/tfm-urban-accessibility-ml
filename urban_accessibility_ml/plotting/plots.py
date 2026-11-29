@@ -35,10 +35,10 @@ def use_style():
     plt.style.use(STYLE_FILE)
 
 
-def save_figure(name: str, folder: str, formats=("png",), fig=None):
+def save_figure(name: str, folder: str, formats=("png",), fig=None, dpi: int = 200):
     """Save a figure in reports/figures/<folder>/ to use it in the thesis (PNG)."""
     path = FIGURES_DIR / folder
     path.mkdir(parents=True, exist_ok=True)
     fig = fig or plt.gcf()
     for fmt in formats:
-        fig.savefig(path / f"{name}.{fmt}", dpi=200, bbox_inches="tight")
+        fig.savefig(path / f"{name}.{fmt}", dpi=dpi, bbox_inches="tight")
