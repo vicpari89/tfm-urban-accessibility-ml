@@ -1,4 +1,13 @@
-from urban_accessibility_ml.plotting.thesis_figures import comma, dimensions_table, threshold_labels
+import pandas as pd
+
+from urban_accessibility_ml.plotting.thesis_figures import (
+    MODELS,
+    SUBSETS,
+    comma,
+    dimensions_table,
+    f1_percentage,
+    threshold_labels,
+)
 
 
 def test_threshold_labels_mark_empty_and_repeated_sets():
@@ -19,3 +28,17 @@ def test_dimensions_table_marks_empty_sets_and_writes_the_csv(tmp_path):
     assert table.loc[75, "cartográfico y aéreo"] == "(vacío)"
     assert table.loc[90, "calle"] == "anchura"
     assert (tmp_path / "dimensiones-por-umbral.csv").exists()
+
+
+def test_f1_percentage_divides_the_mean_of_each_subset_by_the_one_of_completo():
+    rows = [
+        {"feature_set": fs, "model": m, "f1_macro": f1}
+        for m in MODELS
+        for fs, values in {"completo": [0.8, 1.0], "calle": [0.4, 0.5]}.items()
+        for f1 in values
+    ]
+    for subset in set(SUBSETS) - {"calle"}:
+        rows += [{"feature_set": subset, "model": m, "f1_macro": 0.72} for m in MODELS]
+    table = f1_percentage(pd.DataFrame(rows))
+    assert list(table.index) == SUBSETS and list(table.columns) == MODELS
+    assert table.loc["calle"].tolist() == [50.0] * len(MODELS)

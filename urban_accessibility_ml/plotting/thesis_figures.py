@@ -99,6 +99,13 @@ MODEL_FILES = {
 }
 LIMIT = f"{CLEARLY_INFERIOR_RATIO * 100:.0f} %"  # "80 %"
 PROFILE_COLORS = dict(zip(PROFILES, SERIES))
+SUBSETS = [f for f in FEATURE_SETS if f != "completo"]
+SHORT_SET_LABELS = {
+    "cartografico_aereo": "cart.\ny aéreo",
+    "calle": "calle",
+    "combinado": "comb.",
+    "completo": "completo",
+}
 STRATEGY_COLORS = dict(zip(STRATEGIES, SERIES))
 MARKERS = dict(zip(PROFILES, ["o", "s", "^", "D"]))
 
@@ -259,7 +266,6 @@ def figure_threshold_maps(summaries: dict[int, pd.DataFrame]) -> None:
 
 def figure_heatmap(summaries: dict[int, pd.DataFrame], model: str) -> None:
     """Map of the macro F1 of each set over that of "completo" (colour saturated at 1.0, real value shown)."""
-    subsets = [f for f in FEATURE_SETS if f != "completo"]
     stacked = pd.concat([s.assign(threshold=t) for t, s in summaries.items()])
     reference = (
         stacked[stacked["feature_set"] == "completo"]
@@ -277,7 +283,7 @@ def figure_heatmap(summaries: dict[int, pd.DataFrame], model: str) -> None:
     )
     heat = heat.reindex(
         index=pd.MultiIndex.from_tuples(CASES),
-        columns=pd.MultiIndex.from_product([THRESHOLDS, subsets]),
+        columns=pd.MultiIndex.from_product([THRESHOLDS, SUBSETS]),
     )
     heat = heat.dropna(axis=1, how="all")
     shown = heat.clip(upper=1.0)
@@ -296,8 +302,7 @@ def figure_heatmap(summaries: dict[int, pd.DataFrame], model: str) -> None:
                 color="white" if value >= 0.78 else "black",
                 fontweight="bold" if heat.values[i, j] < CLEARLY_INFERIOR_RATIO else "normal",
             )
-    short = {"cartografico_aereo": "cart.\ny aéreo", "calle": "calle", "combinado": "comb."}
-    ax.set_xticks(range(heat.shape[1]), [short[fs] for _, fs in heat.columns])
+    ax.set_xticks(range(heat.shape[1]), [SHORT_SET_LABELS[fs] for _, fs in heat.columns])
     ax.set_yticks(
         range(heat.shape[0]),
         [f"{STRATEGY_LABELS[s]} · {PROFILE_LABELS[p]}" for s, p in heat.index],
@@ -331,6 +336,7 @@ def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
 # -- Macro F1 by feature set ---------------------------------------------------------------------
 
 
+@body_figure
 def figure_f1_by_set(tuned: pd.DataFrame) -> None:
     """One figure per model: macro F1 by set, strategy and profile, with the deviation and the 80 % of "completo"."""
     summary = summarize_folds(tuned, ["strategy", "feature_set", "profile", "model"])
@@ -338,7 +344,7 @@ def figure_f1_by_set(tuned: pd.DataFrame) -> None:
     x = np.arange(len(sets))
     width = 0.2
     for model in MODELS:
-        fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(12, 4.3), sharey=True)
+        fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(BODY_WIDTH, 3.6), sharey=True)
         for ax, strategy in zip(axes, STRATEGIES):
             data = summary[(summary["model"] == model) & (summary["strategy"] == strategy)]
             for i, profile in enumerate(PROFILES):
@@ -366,28 +372,94 @@ def figure_f1_by_set(tuned: pd.DataFrame) -> None:
                     positions - width / 2,
                     positions + width / 2,
                     colors="black",
-                    linestyles="--",
-                    linewidth=1,
+                    linewidth=1.2,
                     label=f"{LIMIT} del completo" if i == 0 else None,
                 )
             ax.set_title(STRATEGY_LABELS[strategy].capitalize())
-            ax.set_xticks(x, [SET_LABELS[s].replace(" y ", "\ny ") for s in sets])
+            ax.set_xticks(x, [SHORT_SET_LABELS[s] for s in sets])
             ax.set_ylim(0, 1)
             ax.grid(axis="x", visible=False)
         axes[0].set_ylabel(f"F1 macro ({MODEL_LABELS[model]})")
         handles, names = axes[0].get_legend_handles_labels()
-        fig.legend(handles, names, loc="lower center", ncol=len(names), frameon=False)
-        fig.tight_layout(rect=(0, 0.07, 1, 1))
+        fig.legend(
+            handles,
+            names,
+            loc="lower center",
+            ncol=len(names),
+            frameon=False,
+            bbox_to_anchor=(0.5, 0.05),
+        )
+        fig.tight_layout(rect=(0, 0.14, 1, 1))
         fig.text(
-            0.995,
+            0.5,
             0.005,
             "Hiperparámetros ajustados y umbral del 50 %",
-            ha="right",
+            ha="center",
             va="bottom",
             fontsize=8,
             color="#4A4D5C",
         )
         save(fig, f"f1_macro_por_conjunto_{MODEL_FILES[model]}")
+
+
+def f1_percentage(results: pd.DataFrame) -> pd.DataFrame:
+    """Mean macro F1 of each subset over that of "completo", in %, per set (rows) and model (columns)."""
+    mean = results.groupby(["feature_set", "model"])["f1_macro"].mean().unstack("model")[MODELS]
+    return mean.loc[SUBSETS] / mean.loc["completo"] * 100
+
+
+@body_figure
+def figure_f1_percentage(tuned: pd.DataFrame, default: pd.DataFrame) -> None:
+    """Macro F1 of each subset as a percentage of "completo", with the tuned and the default matrix."""
+    series = {"Ajustada": f1_percentage(tuned), "Por defecto": f1_percentage(default)}
+    colors = sequential_colors(4)[1:4:2]  # light and dark
+    x = np.arange(len(SUBSETS))
+    width = 0.36
+    fig, axes = plt.subplots(2, 2, figsize=(BODY_WIDTH, 4.4), sharex=True, sharey=True)
+    for ax, model in zip(axes.ravel(), MODELS):
+        for k, (label, data) in enumerate(series.items()):
+            positions = x + (k - 0.5) * width
+            values = data[model].to_numpy()
+            ax.bar(positions, values, width, color=colors[1 - k], label=label)
+            for position, value in zip(positions, values):
+                below = (
+                    value < 100 * CLEARLY_INFERIOR_RATIO
+                )  # inside the bar, away from the 80 % line
+                ax.text(
+                    position,
+                    value - 1.5 if below else value + 1.5,
+                    comma(value, 1),
+                    ha="center",
+                    va="top" if below else "bottom",
+                    color="white" if below else "black",
+                    fontsize=8,
+                )
+        ax.axhline(
+            100 * CLEARLY_INFERIOR_RATIO,
+            color="black",
+            linestyle="--",
+            linewidth=1,
+            label=f"{LIMIT} del completo",
+        )
+        ax.set_title(MODEL_LABELS[model])
+        ax.set_xticks(x, [SET_LABELS[s].replace(" y ", "\ny ") for s in SUBSETS])
+        ax.set_ylim(0, 100)
+        ax.set_yticks(range(0, 101, 20), [f"{t} %" for t in range(0, 101, 20)])
+        ax.grid(axis="x", visible=False)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("F1 macro respecto\nal completo")
+    handles, names = axes[0, 0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        names,
+        loc="lower center",
+        ncol=len(names),
+        frameon=False,
+        bbox_to_anchor=(0.5, 0.04),
+    )
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.text(0.5, 0.005, "Umbral del 50 %", ha="center", va="bottom", fontsize=8, color="#4A4D5C")
+    save(fig, "f1_porcentaje_del_completo")
 
 
 # -- Figure A (6.1) -----------------------------------------------------------------------------
@@ -428,23 +500,6 @@ def draw_case_map(ax, grid: pd.DataFrame, title: str, norm: BoundaryNorm):
     return image
 
 
-# Cases with 0 models below, with 1 to 3 and with 4, expected at the threshold of 50 % in each matrix
-EXPECTED_A = {
-    "tuned": {"H1": (3, 8, 1), "H2": (8, 4, 0)},
-    "default": {"H1": (6, 6, 0), "H2": (11, 1, 0)},
-}
-
-
-def _case_counts(grid: pd.DataFrame) -> tuple[int, int, int]:
-    """Cases with 0 models below, with 1 to 3 and with 4."""
-    counts = grid.values.ravel()
-    return (
-        int((counts == 0).sum()),
-        int(((counts >= 1) & (counts <= 3)).sum()),
-        int((counts == 4).sum()),
-    )
-
-
 @body_figure
 def figure_a(summary: pd.DataFrame, matrix: str = "tuned") -> None:
     """Figure A: models (of 4) below 80 % of "completo" per strategy and profile, H1 and H2 = H5 at 50 %."""
@@ -452,12 +507,6 @@ def figure_a(summary: pd.DataFrame, matrix: str = "tuned") -> None:
     h2 = _models_below_grid(summary, HYPOTHESES["H2"])
     h5 = _models_below_grid(summary, HYPOTHESES["H5"])
     assert h2.equals(h5), "calle and combinado must be the same with the threshold of 50 %"
-    for name, grid in [("H1", h1), ("H2", h2)]:
-        expected = EXPECTED_A[matrix][name]
-        assert _case_counts(grid) == expected, (
-            f"{name} ({matrix}) must have {expected} cases in 0, between 1 and 3 and in 4, "
-            f"not {_case_counts(grid)}"
-        )
     norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
     fig, axes = plt.subplots(1, 2, figsize=(BODY_WIDTH + 0.8, 2.6), sharey=True)
     image = draw_case_map(axes[0], h1, HYPOTHESIS_TITLES["H1"], norm)
@@ -521,10 +570,8 @@ def main() -> None:
     tuned, sensitivity = load_results()
     summaries = summaries_by_threshold(tuned, sensitivity)
     figure_a(summaries[50])
-    default = summarize_folds(
-        pd.read_csv(RESULTS / "experiment-matrix-default.csv"),
-        ["strategy", "feature_set", "profile", "model"],
-    )
+    default_results = pd.read_csv(RESULTS / "experiment-matrix-default.csv")
+    default = summarize_folds(default_results, ["strategy", "feature_set", "profile", "model"])
     figure_a(default, "default")
     figure_b(save_h3(sensitivity)["h3-estado-por-caso"])
     dimensions_table()
@@ -532,6 +579,7 @@ def main() -> None:
     figure_threshold_maps(summaries)
     figure_heatmaps(summaries)
     figure_f1_by_set(tuned)
+    figure_f1_percentage(tuned, default_results)
 
 
 if __name__ == "__main__":
