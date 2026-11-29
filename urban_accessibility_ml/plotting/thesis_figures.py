@@ -197,67 +197,69 @@ def figure_bars(summaries: dict[int, pd.DataFrame]) -> None:
 # -- Detail by threshold and case (H1, H2 and H5) ------------------------------------------------
 
 
-def figure_threshold_maps(summaries: dict[int, pd.DataFrame]) -> None:
-    """One map per hypothesis: models below 80 % in each case (columns) and threshold (rows)."""
+def figure_threshold_map(summaries: dict[int, pd.DataFrame], hypothesis: str) -> None:
+    """Map of the models below 80 % in each case (columns) and threshold (rows) of a hypothesis."""
     norm = BoundaryNorm(np.arange(-0.5, len(MODELS) + 1), CMAP_SEC.N)
-    for hypothesis, feature_set in HYPOTHESES.items():
-        grid = models_below_grid(summaries, hypothesis)
-        fig, ax = plt.subplots(figsize=(7.2, 3.2))
-        ax.set_facecolor("#D9D9D9")  # grey: the set is empty
-        image = ax.imshow(
-            np.ma.masked_invalid(grid.values), cmap=CMAP_SEC, norm=norm, aspect="auto"
+    feature_set = HYPOTHESES[hypothesis]
+    grid = models_below_grid(summaries, hypothesis)
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.set_facecolor("#D9D9D9")  # grey: the set is empty
+    image = ax.imshow(np.ma.masked_invalid(grid.values), cmap=CMAP_SEC, norm=norm, aspect="auto")
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            value = grid.values[i, j]
+            if not np.isnan(value):
+                ax.text(
+                    j,
+                    i,
+                    str(int(value)),
+                    ha="center",
+                    va="center",
+                    fontweight="bold",
+                    color="white" if value >= 2 else "black",
+                )
+    labels = threshold_labels(feature_set)
+    ax.set_yticks(range(len(THRESHOLDS)), [labels[t] for t in THRESHOLDS])
+    ax.set_xticks(range(len(CASES)), [PROFILE_LABELS[p] for _, p in CASES], rotation=90)
+    for k, strategy in enumerate(STRATEGIES):
+        ax.text(
+            k * len(PROFILES) + (len(PROFILES) - 1) / 2,
+            -0.75,
+            STRATEGY_LABELS[strategy],
+            ha="center",
+            va="bottom",
+            fontweight="bold",
         )
-        for i in range(grid.shape[0]):
-            for j in range(grid.shape[1]):
-                value = grid.values[i, j]
-                if not np.isnan(value):
-                    ax.text(
-                        j,
-                        i,
-                        str(int(value)),
-                        ha="center",
-                        va="center",
-                        fontweight="bold",
-                        color="white" if value >= 2 else "black",
-                    )
-        labels = threshold_labels(feature_set)
-        ax.set_yticks(range(len(THRESHOLDS)), [labels[t] for t in THRESHOLDS])
-        ax.set_xticks(range(len(CASES)), [PROFILE_LABELS[p] for _, p in CASES], rotation=90)
-        for k, strategy in enumerate(STRATEGIES):
-            ax.text(
-                k * len(PROFILES) + (len(PROFILES) - 1) / 2,
-                -0.75,
-                STRATEGY_LABELS[strategy],
-                ha="center",
-                va="bottom",
-                fontweight="bold",
-            )
-        for x in (3.5, 7.5):
-            ax.axvline(x, color="black", linewidth=1)
-        ax.set_xticks(np.arange(-0.5, len(CASES)), minor=True)
-        ax.set_yticks(np.arange(-0.5, len(THRESHOLDS)), minor=True)
-        ax.grid(which="minor", color="#CCCCCC", linewidth=0.8)
-        ax.grid(which="major", visible=False)
-        ax.tick_params(which="both", length=0)
-        for side in ax.spines.values():
-            side.set_visible(False)
-        ax.set_title(HYPOTHESIS_TITLES[hypothesis], pad=22)
-        colorbar = fig.colorbar(image, ax=ax, ticks=range(len(MODELS) + 1), pad=0.02)
-        colorbar.set_label(
-            f"Modelos (de {len(MODELS)}) por debajo\ndel {LIMIT} del conjunto completo"
+    for x in (3.5, 7.5):
+        ax.axvline(x, color="black", linewidth=1)
+    ax.set_xticks(np.arange(-0.5, len(CASES)), minor=True)
+    ax.set_yticks(np.arange(-0.5, len(THRESHOLDS)), minor=True)
+    ax.grid(which="minor", color="#CCCCCC", linewidth=0.8)
+    ax.grid(which="major", visible=False)
+    ax.tick_params(which="both", length=0)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_title(HYPOTHESIS_TITLES[hypothesis], pad=22)
+    colorbar = fig.colorbar(image, ax=ax, ticks=range(len(MODELS) + 1), pad=0.02)
+    colorbar.set_label(f"Modelos (de {len(MODELS)}) por debajo\ndel {LIMIT} del conjunto completo")
+    if grid.isna().any().any():
+        ax.set_xlabel(
+            "En gris, conjunto sin dimensiones", loc="right", fontsize=8, color="#4A4D5C"
         )
-        if grid.isna().any().any():
-            ax.set_xlabel(
-                "En gris, conjunto sin dimensiones", loc="right", fontsize=8, color="#4A4D5C"
-            )
-        save(fig, f"robustez_umbral_{hypothesis.lower()}")
+    save(fig, f"robustez_umbral_{hypothesis.lower()}")
+
+
+def figure_threshold_maps(summaries: dict[int, pd.DataFrame]) -> None:
+    """One map per hypothesis."""
+    for hypothesis in HYPOTHESES:
+        figure_threshold_map(summaries, hypothesis)
 
 
 # -- Heat maps of macro F1 with respect to "completo" -------------------------------------------
 
 
-def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
-    """One map per model: macro F1 of each set over that of "completo" (colour saturated at 1.0, real value shown)."""
+def figure_heatmap(summaries: dict[int, pd.DataFrame], model: str) -> None:
+    """Map of the macro F1 of each set over that of "completo" (colour saturated at 1.0, real value shown)."""
     subsets = [f for f in FEATURE_SETS if f != "completo"]
     stacked = pd.concat([s.assign(threshold=t) for t, s in summaries.items()])
     reference = (
@@ -271,55 +273,60 @@ def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
         reference, on=["strategy", "profile", "model"]
     )
     data["ratio"] = data["f1_macro_mean"] / data["completo"]
+    heat = data[data["model"] == model].pivot_table(
+        index=["strategy", "profile"], columns=["threshold", "feature_set"], values="ratio"
+    )
+    heat = heat.reindex(
+        index=pd.MultiIndex.from_tuples(CASES),
+        columns=pd.MultiIndex.from_product([THRESHOLDS, subsets]),
+    )
+    heat = heat.dropna(axis=1, how="all")
+    shown = heat.clip(upper=1.0)
+    fig, ax = plt.subplots(figsize=(10.5, 6))
+    image = ax.imshow(shown.values, cmap=CMAP_SEC, vmin=0.5, vmax=1.0, aspect="auto")
+    for i in range(heat.shape[0]):
+        for j in range(heat.shape[1]):
+            value = shown.values[i, j]  # saturated, only to choose the colour of the text
+            ax.text(
+                j,
+                i,
+                comma(heat.values[i, j]),
+                ha="center",
+                va="center",
+                fontsize=8,
+                color="white" if value >= 0.78 else "black",
+                fontweight="bold" if heat.values[i, j] < CLEARLY_INFERIOR_RATIO else "normal",
+            )
+    short = {"cartografico_aereo": "cart.\ny aéreo", "calle": "calle", "combinado": "comb."}
+    ax.set_xticks(range(heat.shape[1]), [short[fs] for _, fs in heat.columns])
+    ax.set_yticks(
+        range(heat.shape[0]),
+        [f"{STRATEGY_LABELS[s]} · {PROFILE_LABELS[p]}" for s, p in heat.index],
+    )
+    for j in range(1, heat.shape[1]):
+        if heat.columns[j][0] != heat.columns[j - 1][0]:
+            ax.axvline(j - 0.5, color="white", linewidth=3)
+    for i in range(len(PROFILES), heat.shape[0], len(PROFILES)):
+        ax.axhline(i - 0.5, color="white", linewidth=3)
+    for t in THRESHOLDS:
+        positions = [j for j, (u, _) in enumerate(heat.columns) if u == t]
+        ax.text(np.mean(positions), -0.9, threshold_text(t), ha="center", fontweight="bold")
+    ax.set_title(MODEL_LABELS[model], pad=30)
+    ax.tick_params(length=0)
+    ax.grid(False)
+    colorbar = fig.colorbar(image, ax=ax, pad=0.02)
+    colorbar.set_label(
+        "F1 macro respecto a la del conjunto completo\n"
+        "(color saturado en 1,0 para los valores mayores; en negrita, por debajo de 0,8)"
+    )
+    fig.tight_layout()
+    save(fig, f"f1_respecto_a_completo_{MODEL_FILES[model]}")
+
+
+def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
+    """One map per model."""
     for model in MODELS:
-        heat = data[data["model"] == model].pivot_table(
-            index=["strategy", "profile"], columns=["threshold", "feature_set"], values="ratio"
-        )
-        heat = heat.reindex(
-            index=pd.MultiIndex.from_tuples(CASES),
-            columns=pd.MultiIndex.from_product([THRESHOLDS, subsets]),
-        )
-        heat = heat.dropna(axis=1, how="all")
-        shown = heat.clip(upper=1.0)
-        fig, ax = plt.subplots(figsize=(10.5, 6))
-        image = ax.imshow(shown.values, cmap=CMAP_SEC, vmin=0.5, vmax=1.0, aspect="auto")
-        for i in range(heat.shape[0]):
-            for j in range(heat.shape[1]):
-                value = shown.values[i, j]  # saturated, only to choose the colour of the text
-                ax.text(
-                    j,
-                    i,
-                    comma(heat.values[i, j]),
-                    ha="center",
-                    va="center",
-                    fontsize=8,
-                    color="white" if value >= 0.78 else "black",
-                    fontweight="bold" if heat.values[i, j] < CLEARLY_INFERIOR_RATIO else "normal",
-                )
-        short = {"cartografico_aereo": "cart.\ny aéreo", "calle": "calle", "combinado": "comb."}
-        ax.set_xticks(range(heat.shape[1]), [short[fs] for _, fs in heat.columns])
-        ax.set_yticks(
-            range(heat.shape[0]),
-            [f"{STRATEGY_LABELS[s]} · {PROFILE_LABELS[p]}" for s, p in heat.index],
-        )
-        for j in range(1, heat.shape[1]):
-            if heat.columns[j][0] != heat.columns[j - 1][0]:
-                ax.axvline(j - 0.5, color="white", linewidth=3)
-        for i in range(len(PROFILES), heat.shape[0], len(PROFILES)):
-            ax.axhline(i - 0.5, color="white", linewidth=3)
-        for t in THRESHOLDS:
-            positions = [j for j, (u, _) in enumerate(heat.columns) if u == t]
-            ax.text(np.mean(positions), -0.9, threshold_text(t), ha="center", fontweight="bold")
-        ax.set_title(MODEL_LABELS[model], pad=30)
-        ax.tick_params(length=0)
-        ax.grid(False)
-        colorbar = fig.colorbar(image, ax=ax, pad=0.02)
-        colorbar.set_label(
-            "F1 macro respecto a la del conjunto completo\n"
-            "(color saturado en 1,0 para los valores mayores; en negrita, por debajo de 0,8)"
-        )
-        fig.tight_layout()
-        save(fig, f"f1_respecto_a_completo_{MODEL_FILES[model]}")
+        figure_heatmap(summaries, model)
 
 
 # -- Macro F1 by feature set ---------------------------------------------------------------------
