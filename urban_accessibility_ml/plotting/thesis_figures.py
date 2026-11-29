@@ -22,6 +22,8 @@ from urban_accessibility_ml.hypotheses.refutation import (
     models_below_grid,
     verdict_counts,
 )
+from urban_accessibility_ml.modeling.evaluate import summarize_folds
+from urban_accessibility_ml.plotting.palettes import SERIES
 from urban_accessibility_ml.plotting.plots import CMAP_SEC, save_figure, sequential_colors
 from urban_accessibility_ml.preprocessing.features import sensitivity_sets
 
@@ -54,6 +56,12 @@ PROFILE_LABELS = {
     "sensorial": "sensorial",
     "cognitiva": "cognitivo",
 }
+SET_LABELS = {
+    "cartografico_aereo": "cartográfico y aéreo",
+    "calle": "calle",
+    "combinado": "combinado",
+    "completo": "completo",
+}
 MODEL_LABELS = {
     "logistic_regression": "regresión logística",
     "random_forest": "random forest",
@@ -67,6 +75,7 @@ MODEL_FILES = {
     "lightgbm": "lightgbm",
 }
 LIMIT = f"{CLEARLY_INFERIOR_RATIO * 100:.0f} %"  # "80 %"
+PROFILE_COLORS = dict(zip(PROFILES, SERIES))
 
 
 def body_figure(func):
@@ -285,3 +294,65 @@ def figure_heatmaps(summaries: dict[int, pd.DataFrame]) -> None:
         )
         fig.tight_layout()
         save(fig, f"f1_respecto_a_completo_{MODEL_FILES[model]}")
+
+
+# -- Macro F1 by feature set ---------------------------------------------------------------------
+
+
+def figure_f1_by_set(tuned: pd.DataFrame) -> None:
+    """One figure per model: macro F1 by set, strategy and profile, with the deviation and the 80 % of "completo"."""
+    summary = summarize_folds(tuned, ["strategy", "feature_set", "profile", "model"])
+    sets = FEATURE_SETS
+    x = np.arange(len(sets))
+    width = 0.2
+    for model in MODELS:
+        fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(12, 4.3), sharey=True)
+        for ax, strategy in zip(axes, STRATEGIES):
+            data = summary[(summary["model"] == model) & (summary["strategy"] == strategy)]
+            for i, profile in enumerate(PROFILES):
+                rows = data[data["profile"] == profile].set_index("feature_set").loc[sets]
+                positions = x + (i - (len(PROFILES) - 1) / 2) * width
+                mean, std = (
+                    rows["f1_macro_mean"].to_numpy(),
+                    rows["f1_macro_std"].fillna(0).to_numpy(),
+                )
+                error = np.vstack(
+                    [np.minimum(std, mean), np.minimum(std, 1 - mean)]
+                )  # inside [0, 1]
+                ax.bar(
+                    positions,
+                    mean,
+                    width,
+                    yerr=error,
+                    color=PROFILE_COLORS[profile],
+                    label=PROFILE_LABELS[profile],
+                    error_kw={"linewidth": 1},
+                )
+                limit = CLEARLY_INFERIOR_RATIO * rows.loc["completo", "f1_macro_mean"]
+                ax.hlines(
+                    np.full(len(sets), limit),
+                    positions - width / 2,
+                    positions + width / 2,
+                    colors="black",
+                    linestyles="--",
+                    linewidth=1,
+                    label=f"{LIMIT} del completo" if i == 0 else None,
+                )
+            ax.set_title(STRATEGY_LABELS[strategy].capitalize())
+            ax.set_xticks(x, [SET_LABELS[s].replace(" y ", "\ny ") for s in sets])
+            ax.set_ylim(0, 1)
+            ax.grid(axis="x", visible=False)
+        axes[0].set_ylabel(f"F1 macro ({MODEL_LABELS[model]})")
+        handles, names = axes[0].get_legend_handles_labels()
+        fig.legend(handles, names, loc="lower center", ncol=len(names), frameon=False)
+        fig.tight_layout(rect=(0, 0.07, 1, 1))
+        fig.text(
+            0.995,
+            0.005,
+            "Hiperparámetros ajustados y umbral del 50 %",
+            ha="right",
+            va="bottom",
+            fontsize=8,
+            color="#4A4D5C",
+        )
+        save(fig, f"f1_macro_por_conjunto_{MODEL_FILES[model]}")
