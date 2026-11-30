@@ -1,0 +1,65 @@
+direccion,perfil,modelo,matriz,f1_cross,f1_within,cociente,ciudad_origen,ciudad_destino,tramos_entrenamiento,tramos_destino
+Albacete->Algeciras,global,logistic_regression,ajustada,0.6979266221046138,0.9702555553658462,0.7193224694719242,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,random_forest,ajustada,0.560822848064277,0.969422035436479,0.578512585400195,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,xgboost_balanced,ajustada,0.5807196053663356,0.9635449810267651,0.6026907065070422,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,lightgbm,ajustada,0.7365469392416628,0.967397491159196,0.7613694949312783,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,logistic_regression,ajustada,0.8113732763209863,0.9644162450357712,0.8413102542573738,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,random_forest,ajustada,0.5513148000707714,0.9517214073873834,0.5792817055405031,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,xgboost_balanced,ajustada,0.5692618161327304,0.9474032123161293,0.6008654063363881,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,lightgbm,ajustada,0.53924342798806,0.9539751153163589,0.5652594279770444,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,logistic_regression,ajustada,0.810615047102852,0.9763716928117925,0.8302320244131739,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,random_forest,ajustada,0.6146487920681468,0.9409201403896528,0.6532422526460206,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,xgboost_balanced,ajustada,0.6220164498388268,0.9605080577923875,0.6475910793173948,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,lightgbm,ajustada,0.6420691842483535,0.9591236481953415,0.6694331700156197,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,logistic_regression,ajustada,0.5883769331943839,0.9907665101404233,0.5938603365902952,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,random_forest,ajustada,0.4983700453949973,0.9417335388310129,0.5292049447592481,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,xgboost_balanced,ajustada,0.3045994152046784,0.9510953479497989,0.3202617023217276,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,lightgbm,ajustada,0.4432410052581459,0.9597001477970932,0.4618536386344906,Albacete,Algeciras,916,506
+Algeciras->Albacete,global,logistic_regression,ajustada,0.8067395717431983,0.9733671092461764,0.8288132648821238,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,random_forest,ajustada,0.8886845722008974,0.9767119744846461,0.9098737349563103,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,xgboost_balanced,ajustada,0.3172006564569468,0.9797806107067473,0.32374661530415444,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,lightgbm,ajustada,0.8567962743034435,0.9797806107067473,0.8744776789218239,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,logistic_regression,ajustada,0.9457641322497518,0.9833631125298437,0.9617649067765385,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,random_forest,ajustada,0.7904117591809898,0.9678660345178514,0.8166540936367691,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,xgboost_balanced,ajustada,0.392229418881813,0.9720647704981559,0.40350132088503365,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,lightgbm,ajustada,0.6404058807754799,0.9911407102382939,0.6461301348640104,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,logistic_regression,ajustada,0.8496193390874552,0.9035091100446294,0.9403550331058508,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,random_forest,ajustada,0.5956971152670225,0.9757050736641931,0.6105298940692427,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,xgboost_balanced,ajustada,0.3814267360803782,0.9615681667134982,0.3966715509978247,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,lightgbm,ajustada,0.5796138018360241,0.991650248943482,0.5844941827560198,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,logistic_regression,ajustada,0.9183167839583536,0.966147126503514,0.9504937278877407,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,random_forest,ajustada,0.8908213665922917,0.9934209141590313,0.8967209708348107,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,xgboost_balanced,ajustada,0.3933153904975223,0.9858782975013847,0.3989492328762515,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,lightgbm,ajustada,0.562806217795385,0.9934209141590313,0.5665334902595864,Algeciras,Albacete,506,916
+Albacete->Algeciras,global,logistic_regression,por defecto,0.6920656976525308,0.8623295149677588,0.8025536475791463,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,random_forest,por defecto,0.551324101068999,0.9680646605610184,0.5695116488907802,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,xgboost_balanced,por defecto,0.5684897788934472,0.9677841641448367,0.5874138056348359,Albacete,Algeciras,916,506
+Albacete->Algeciras,global,lightgbm,por defecto,0.7520102640808748,0.9677098024242576,0.7771030759396843,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,logistic_regression,por defecto,0.8578849721706865,0.8241591101064684,1.0409215425160576,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,random_forest,por defecto,0.5856670010598565,0.9602825970103224,0.609890258225268,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,xgboost_balanced,por defecto,0.5472934472934473,0.9486524628087489,0.5769166989489841,Albacete,Algeciras,916,506
+Albacete->Algeciras,funcional,lightgbm,por defecto,0.5364038411838327,0.9540095917075716,0.5622625242412177,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,logistic_regression,por defecto,0.7973789753149183,0.7898575777141905,1.0095224731811707,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,random_forest,por defecto,0.5739651416122004,0.9767017272763405,0.5876565235660806,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,xgboost_balanced,por defecto,0.6140282131661442,0.9692477785803011,0.6335100546379768,Albacete,Algeciras,916,506
+Albacete->Algeciras,sensorial,lightgbm,por defecto,0.6431220148826853,0.9601851100536056,0.6697896146783413,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,logistic_regression,por defecto,0.5720201298064118,0.8798502879463047,0.6501334802555875,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,random_forest,por defecto,0.5010890348324882,0.9572892491226497,0.5234457979045869,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,xgboost_balanced,por defecto,0.2740667333285717,0.9557699747639841,0.28674967886101377,Albacete,Algeciras,916,506
+Albacete->Algeciras,cognitiva,lightgbm,por defecto,0.4483243308921805,0.962282002305289,0.46589703415231,Albacete,Algeciras,916,506
+Algeciras->Albacete,global,logistic_regression,por defecto,0.6878794620818871,0.9029164756801062,0.7618417435164795,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,random_forest,por defecto,0.892709133576068,0.9848031432219788,0.9064848540748894,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,xgboost_balanced,por defecto,0.3198928858577304,0.983612492755966,0.32522247146478217,Algeciras,Albacete,506,916
+Algeciras->Albacete,global,lightgbm,por defecto,0.8409303739263679,0.9797165886055396,0.8583404463154898,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,logistic_regression,por defecto,0.7463100374599216,0.7971069962610414,0.9362733497016196,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,random_forest,por defecto,0.8192075554304656,0.986733215523144,0.8302219308550792,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,xgboost_balanced,por defecto,0.3829681364359801,0.9775799496952825,0.39175121846080574,Algeciras,Albacete,506,916
+Algeciras->Albacete,funcional,lightgbm,por defecto,0.6726950496998727,0.9934900792024101,0.6771029361862608,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,logistic_regression,por defecto,0.7786432896699189,0.7225190535365692,1.0776785551310157,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,random_forest,por defecto,0.5995506394745939,0.9954032211175068,0.6023193684278999,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,xgboost_balanced,por defecto,0.3814267360803782,0.9804581400547786,0.38902908803334296,Algeciras,Albacete,506,916
+Algeciras->Albacete,sensorial,lightgbm,por defecto,0.5796138018360241,0.9904450125093968,0.5852054324222518,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,logistic_regression,por defecto,0.9323131197559116,0.9650135057156138,0.9661140639317239,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,random_forest,por defecto,0.9093211009612,0.9967370402706537,0.9122978922447622,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,xgboost_balanced,por defecto,0.3933153904975223,0.9957262927165,0.39500351991760224,Algeciras,Albacete,506,916
+Algeciras->Albacete,cognitiva,lightgbm,por defecto,0.6647303866064893,0.997883064516129,0.6661405632019775,Algeciras,Albacete,506,916

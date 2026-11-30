@@ -74,13 +74,13 @@ unified: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.data.dataset --notebooks
 
 
-## Tune the hyperparameters in the 17 partitions and the feature sets (resumable) and write reports/results/best_params.json
+## Tune the hyperparameters in the 17 partitions, the feature sets and the sets of the sensitivity analysis (resumable) and write reports/results/best_params.json
 .PHONY: tune
 tune: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.tuning.tuning_run
 
 
-## Tune the tree models with another seed and with 100 candidates (about an hour) and run the matrix for each; results in reports/results/variants/
+## Tune the tree models with another seed and with 100 candidates (several hours) and run the matrix and the sensitivity for each; results in reports/results/variants/
 .PHONY: tune-variants
 tune-variants: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.tuning.tuning_variants

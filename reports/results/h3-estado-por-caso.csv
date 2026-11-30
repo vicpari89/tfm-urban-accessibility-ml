@@ -1,0 +1,25 @@
+threshold,strategy,profile,modelos_con_mejora,estado
+40,cross_city,cognitiva,0,no mejora
+40,cross_city,funcional,2,depende del modelo
+40,cross_city,global,0,no mejora
+40,cross_city,sensorial,2,depende del modelo
+40,mixed,cognitiva,4,mejora
+40,mixed,funcional,4,mejora
+40,mixed,global,4,mejora
+40,mixed,sensorial,4,mejora
+40,within_city,cognitiva,4,mejora
+40,within_city,funcional,4,mejora
+40,within_city,global,4,mejora
+40,within_city,sensorial,4,mejora
+60,cross_city,cognitiva,0,no mejora
+60,cross_city,funcional,2,depende del modelo
+60,cross_city,global,3,depende del modelo
+60,cross_city,sensorial,2,depende del modelo
+60,mixed,cognitiva,4,mejora
+60,mixed,funcional,3,depende del modelo
+60,mixed,global,0,no mejora
+60,mixed,sensorial,4,mejora
+60,within_city,cognitiva,1,depende del modelo
+60,within_city,funcional,2,depende del modelo
+60,within_city,global,2,depende del modelo
+60,within_city,sensorial,4,mejora
