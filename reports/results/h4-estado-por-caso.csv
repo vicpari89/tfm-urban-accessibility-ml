@@ -1,0 +1,17 @@
+matriz,direccion,perfil,modelos_por_debajo,estado
+ajustada,Albacete->Algeciras,cognitiva,4,refutada
+ajustada,Albacete->Algeciras,funcional,3,depende del modelo
+ajustada,Albacete->Algeciras,global,4,refutada
+ajustada,Albacete->Algeciras,sensorial,3,depende del modelo
+ajustada,Algeciras->Albacete,cognitiva,2,depende del modelo
+ajustada,Algeciras->Albacete,funcional,2,depende del modelo
+ajustada,Algeciras->Albacete,global,1,depende del modelo
+ajustada,Algeciras->Albacete,sensorial,3,depende del modelo
+por defecto,Albacete->Algeciras,cognitiva,4,refutada
+por defecto,Albacete->Algeciras,funcional,3,depende del modelo
+por defecto,Albacete->Algeciras,global,3,depende del modelo
+por defecto,Albacete->Algeciras,sensorial,3,depende del modelo
+por defecto,Algeciras->Albacete,cognitiva,2,depende del modelo
+por defecto,Algeciras->Albacete,funcional,2,depende del modelo
+por defecto,Algeciras->Albacete,global,2,depende del modelo
+por defecto,Algeciras->Albacete,sensorial,3,depende del modelo

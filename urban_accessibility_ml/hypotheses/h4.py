@@ -1,9 +1,11 @@
 """Contrast of H4: does the model transfer between cities? (notebook 0.16)."""
 
+from pathlib import Path
+
 import pandas as pd
 
-from urban_accessibility_ml.config import CLEARLY_INFERIOR_RATIO
-from urban_accessibility_ml.hypotheses.refutation import MODELS, verdicts
+from urban_accessibility_ml.config import CLEARLY_INFERIOR_RATIO, REPORTS_DIR
+from urban_accessibility_ml.hypotheses.refutation import MODELS, STATES, verdicts
 
 CASE = ["matriz", "direccion", "perfil"]
 
@@ -72,3 +74,37 @@ def h4_states(ratios: pd.DataFrame) -> pd.DataFrame:
     flags = h4_below(ratios)
     states = {"modelos_por_debajo": flags.sum(axis=1), "estado": verdicts(flags)}
     return pd.DataFrame(states).reset_index()
+
+
+def _count_cases_per_matrix_and_state(states: pd.DataFrame) -> pd.DataFrame:
+    return states.groupby(["matriz", "estado"]).size().unstack("estado")
+
+
+def _one_column_per_state_even_if_empty(counts: pd.DataFrame) -> pd.DataFrame:
+    counts = counts.reindex(columns=STATES).fillna(0).astype(int)
+    return counts.rename_axis(columns=None).reset_index()
+
+
+def h4_distribution(states: pd.DataFrame) -> pd.DataFrame:
+    """Per matrix: number of cases in each of the three states."""
+    return _one_column_per_state_even_if_empty(_count_cases_per_matrix_and_state(states))
+
+
+def _write_csv_files(tables: dict[str, pd.DataFrame], folder: Path) -> None:
+    for name, table in tables.items():
+        table.to_csv(Path(folder) / f"{name}.csv", index=False)
+
+
+def save_h4(
+    tuned: pd.DataFrame, default: pd.DataFrame, folder: Path = REPORTS_DIR / "results"
+) -> dict[str, pd.DataFrame]:
+    """Compute the three H4 tables and write them in reports/results/ (h4-*.csv)."""
+    ratios = h4_ratios({"ajustada": tuned, "por defecto": default})
+    states = h4_states(ratios)
+    tables = {
+        "h4-cocientes": ratios,
+        "h4-estado-por-caso": states,
+        "h4-reparto-casos": h4_distribution(states),
+    }
+    _write_csv_files(tables, folder)
+    return tables

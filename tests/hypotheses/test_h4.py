@@ -1,7 +1,13 @@
 import pandas as pd
 import pytest
 
-from urban_accessibility_ml.hypotheses.h4 import h4_below, h4_ratios, h4_states
+from urban_accessibility_ml.hypotheses.h4 import (
+    h4_below,
+    h4_distribution,
+    h4_ratios,
+    h4_states,
+    save_h4,
+)
 from urban_accessibility_ml.hypotheses.refutation import MODELS
 
 
@@ -72,3 +78,22 @@ def test_states_of_a_case(cross, state, n):
     states = h4_states(_ratios(cross))
     assert states["estado"].tolist() == [state]
     assert states["modelos_por_debajo"].tolist() == [n]
+
+
+def test_distribution_counts_the_three_states_with_zeros():
+    states = pd.DataFrame(
+        {
+            "matriz": ["ajustada", "ajustada", "por defecto"],
+            "estado": ["refutada", "refutada", "no refutada"],
+        }
+    )
+    table = h4_distribution(states).set_index("matriz")
+    assert table.columns.tolist() == ["no refutada", "depende del modelo", "refutada"]
+    assert table.loc["ajustada"].tolist() == [0, 0, 2]
+    assert table.loc["por defecto"].tolist() == [1, 0, 0]
+
+
+def test_save_h4_writes_the_three_csv(tmp_path):
+    data = _matrix()
+    tables = save_h4(data, data, tmp_path)
+    assert sorted(p.stem for p in tmp_path.glob("*.csv")) == sorted(tables)
