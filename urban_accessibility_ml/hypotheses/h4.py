@@ -2,7 +2,10 @@
 
 import pandas as pd
 
-from urban_accessibility_ml.hypotheses.refutation import MODELS
+from urban_accessibility_ml.config import CLEARLY_INFERIOR_RATIO
+from urban_accessibility_ml.hypotheses.refutation import MODELS, verdicts
+
+CASE = ["matriz", "direccion", "perfil"]
 
 
 def _only_complete_set_and_real_models(data: pd.DataFrame) -> pd.DataFrame:
@@ -56,3 +59,16 @@ def h4_ratios(results: dict[str, pd.DataFrame]) -> pd.DataFrame:
     columns = ["direccion", "perfil", "modelo", "matriz", "f1_cross", "f1_within", "cociente"]
     extra = ["ciudad_origen", "ciudad_destino", "tramos_entrenamiento", "tramos_destino"]
     return table[columns + extra].reset_index(drop=True)
+
+
+def h4_below(ratios: pd.DataFrame) -> pd.DataFrame:
+    """True where the ratio is under CLEARLY_INFERIOR_RATIO (exactly 80 % is not below), one column per model."""
+    below = ratios.assign(por_debajo=ratios["cociente"] < CLEARLY_INFERIOR_RATIO)
+    return below.pivot(index=CASE, columns="modelo", values="por_debajo")[MODELS]
+
+
+def h4_states(ratios: pd.DataFrame) -> pd.DataFrame:
+    """State of each case (direction x profile) and number of models below the ratio."""
+    flags = h4_below(ratios)
+    states = {"modelos_por_debajo": flags.sum(axis=1), "estado": verdicts(flags)}
+    return pd.DataFrame(states).reset_index()

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from urban_accessibility_ml.hypotheses.h4 import h4_ratios
+from urban_accessibility_ml.hypotheses.h4 import h4_below, h4_ratios, h4_states
 from urban_accessibility_ml.hypotheses.refutation import MODELS
 
 
@@ -45,3 +45,30 @@ def test_one_block_per_matrix():
         "ajustada": [0.4],
         "por defecto": [0.3],
     }
+
+
+def _ratios(cross: dict[str, float]) -> pd.DataFrame:
+    """Cross_city macro F1 per model, with within_city = 0.5 in every fold."""
+    data = _matrix(within_folds=(0.5, 0.5))
+    for model, f1 in cross.items():
+        data.loc[(data["strategy"] == "cross_city") & (data["model"] == model), "f1_macro"] = f1
+    return h4_ratios({"ajustada": data})
+
+
+def test_exactly_80_percent_is_not_below_but_just_under_is():
+    flags = h4_below(_ratios({MODELS[0]: 0.4, MODELS[1]: 0.399, MODELS[2]: 0.41, MODELS[3]: 0.5}))
+    assert flags.iloc[0].tolist() == [False, True, False, False]
+
+
+@pytest.mark.parametrize(
+    "cross, state, n",
+    [
+        ({m: 0.45 for m in MODELS}, "no refutada", 0),
+        ({**{m: 0.45 for m in MODELS}, MODELS[0]: 0.1}, "depende del modelo", 1),
+        ({m: 0.1 for m in MODELS}, "refutada", 4),
+    ],
+)
+def test_states_of_a_case(cross, state, n):
+    states = h4_states(_ratios(cross))
+    assert states["estado"].tolist() == [state]
+    assert states["modelos_por_debajo"].tolist() == [n]
