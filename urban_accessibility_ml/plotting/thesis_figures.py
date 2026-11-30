@@ -20,6 +20,7 @@ from urban_accessibility_ml.config import (
 )
 from urban_accessibility_ml.hypotheses.f1_loss import save_f1_loss
 from urban_accessibility_ml.hypotheses.h3 import save_h3
+from urban_accessibility_ml.hypotheses.h4 import save_h4
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
@@ -538,6 +539,80 @@ def figure_b(states: pd.DataFrame) -> None:
     save(fig, "h3_mejora_combinado_por_caso")
 
 
+# -- Figure of H4 (6.5) -------------------------------------------------------------------------
+
+
+def _direction_title(direction: str) -> str:
+    return direction.replace("->", " → ")
+
+
+def _write_ratio_above_bar(ax, position: float, value: float) -> None:
+    # vertical, so that the four values of a profile fit side by side, and on white so the 80 % line does not cross them
+    ax.text(
+        position,
+        value + 0.02,
+        comma(value),
+        rotation=90,
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5},
+    )
+
+
+def _draw_ratios_of_direction(ax, data: pd.DataFrame, colors: list) -> None:
+    """Profiles on the x axis, one bar per model with its ratio, and the 80 % line."""
+    width = 0.2
+    x = np.arange(len(PROFILES))
+    for i, model in enumerate(MODELS):
+        values = data[data["modelo"] == model].set_index("perfil").loc[PROFILES, "cociente"]
+        positions = x + (i - (len(MODELS) - 1) / 2) * width
+        ax.bar(positions, values, width, color=colors[i], label=MODEL_LABELS[model])
+        for position, value in zip(positions, values):
+            _write_ratio_above_bar(ax, position, value)
+    ax.axhline(
+        CLEARLY_INFERIOR_RATIO,
+        color="black",
+        linestyle="--",
+        linewidth=1,
+        label=f"{LIMIT} de la F1 dentro de la ciudad",
+    )
+    ax.set_xticks(x, [PROFILE_LABELS[p] for p in PROFILES])
+    ax.set_ylim(0, 1.3)
+    ax.set_yticks(np.arange(0, 1.21, 0.2), [comma(t, 1) for t in np.arange(0, 1.21, 0.2)])
+    ax.grid(axis="x", visible=False)
+
+
+@body_figure
+def figure_h4(ratios: pd.DataFrame) -> None:
+    """One panel per direction: macro F1 between cities over macro F1 within the destination city."""
+    tuned = ratios[ratios["matriz"] == "ajustada"]
+    directions = tuned["direccion"].unique()
+    colors = sequential_colors(len(MODELS))
+    fig, axes = plt.subplots(1, len(directions), figsize=(BODY_WIDTH, 3.6), sharey=True)
+    for ax, direction in zip(axes, directions):
+        _draw_ratios_of_direction(ax, tuned[tuned["direccion"] == direction], colors)
+        ax.set_title(_direction_title(direction))
+    axes[0].set_ylabel("F1 entre ciudades / F1 dentro\nde la ciudad de destino")
+    handles, names = axes[0].get_legend_handles_labels()
+    handles, names = handles[1:] + handles[:1], names[1:] + names[:1]  # the line goes last
+    fig.legend(
+        handles, names, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.04)
+    )
+    fig.suptitle("H4: transferencia entre ciudades", fontsize=9, fontweight="bold")
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    fig.text(
+        0.5,
+        0.005,
+        "Hiperparámetros ajustados y conjunto completo",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        color="#4A4D5C",
+    )
+    save(fig, "h4_cociente_entre_ciudades")
+
+
 # -- Dimensions of each set ------------------------------------------------------------------
 
 
@@ -582,6 +657,7 @@ def main() -> None:
     figure_f1_by_set(tuned)
     figure_f1_percentage(tuned, default_results)
     save_f1_loss(tuned, default_results)
+    figure_h4(save_h4(tuned, default_results)["h4-cocientes"])
 
 
 if __name__ == "__main__":
