@@ -11,6 +11,27 @@ HIGH = "mucho"  # weight that counts as "expected to matter a lot"
 COLUMNS = ["perfil", "dimension", "peso_esperado"]
 _PROFILES = [p for p in PROFILES if p != "global"]
 
+REQUIREMENTS_FILE = CONFIGS_DIR / "h6_importancia_requisitos.csv"  # table 2.5 as in the thesis
+SOURCE_PROFILES = ["silla_ruedas", "movilidad_reducida", "visual", "hipoacusia", "cognitiva"]
+REQUIREMENTS_COLUMNS = ["dimension", "requisito", *SOURCE_PROFILES]
+SOURCE_WEIGHTS = ["si", "parcial", "no"]  # mucho, algo, poco or nada
+
+
+def load_requirements(path: Path = REQUIREMENTS_FILE) -> pd.DataFrame:
+    """
+    Read and validate table 2.5 of the thesis: one row per requirement, one column per profile.
+
+    :raises ValueError: if the columns are not the expected ones, if a dimension is unknown or has
+        no requirements, if a requirement is repeated or if a weight is not in SOURCE_WEIGHTS.
+    """
+    table = pd.read_csv(path, dtype=str)
+    _check(list(table.columns) == REQUIREMENTS_COLUMNS, f"Columns must be {REQUIREMENTS_COLUMNS}")
+    _check(table["dimension"].isin(DIMENSIONS).all(), f"dimension must be one of {DIMENSIONS}")
+    _check(set(table["dimension"]) == set(DIMENSIONS), "every dimension needs requirements")
+    _check(not table.duplicated(["dimension", "requisito"]).any(), "repeated requirement")
+    _check(table[SOURCE_PROFILES].isin(SOURCE_WEIGHTS).all().all(), f"weights: {SOURCE_WEIGHTS}")
+    return table
+
 
 def load_expected(path: Path = EXPECTED_FILE) -> pd.DataFrame:
     """
