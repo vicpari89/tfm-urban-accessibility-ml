@@ -13,6 +13,7 @@ import pandas as pd
 
 from urban_accessibility_ml.config import (
     CLEARLY_INFERIOR_RATIO,
+    DIMENSIONS,
     FEATURE_SETS,
     PROFILES,
     REPORTS_DIR,
@@ -21,6 +22,7 @@ from urban_accessibility_ml.config import (
 from urban_accessibility_ml.hypotheses.f1_loss import save_f1_loss
 from urban_accessibility_ml.hypotheses.h3 import save_h3
 from urban_accessibility_ml.hypotheses.h4 import save_h4
+from urban_accessibility_ml.hypotheses.h6 import H6_PROFILES, TOP_K
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
@@ -620,6 +622,66 @@ def figure_h4(ratios: pd.DataFrame, matrix: str = "tuned") -> None:
     save(fig, "h4_cociente_entre_ciudades" + suffix)
 
 
+# -- Figure of H6 (6.3) -------------------------------------------------------------------------
+
+H6_METHOD_TITLES = {"permutacion": "Permutación", "gini": "Gini", "shap": "SHAP"}
+TOP_SHADES = np.linspace(1.0, 0.7, TOP_K)  # strong colours for the top, pale for the rest
+REST_SHADES = np.linspace(0.4, 0.15, len(DIMENSIONS) - TOP_K)
+
+
+def h6_positions(ranking: pd.DataFrame, method: str) -> pd.DataFrame:
+    """Position (1 to 7) of each dimension (rows) in each profile (columns) with one method."""
+    rows = ranking[ranking["metodo"] == method]
+    table = rows.pivot(index="dimension", columns="perfil", values="posicion")
+    return table.loc[DIMENSIONS, H6_PROFILES]
+
+
+def _draw_positions(ax, positions: pd.DataFrame) -> None:
+    shades = np.concatenate([TOP_SHADES, REST_SHADES])[positions.to_numpy() - 1]
+    ax.imshow(shades, cmap=CMAP_SEC, vmin=0, vmax=1, aspect="auto")
+    for i, j in np.ndindex(positions.shape):
+        position = positions.iloc[i, j]
+        in_top = position <= TOP_K
+        ax.text(
+            j,
+            i,
+            str(position),
+            ha="center",
+            va="center",
+            color="white" if in_top else "black",
+            fontweight="bold" if in_top else "normal",
+        )
+    ax.set_xticks(range(len(H6_PROFILES)), H6_PROFILES, rotation=35, ha="right")
+    ax.tick_params(length=0)
+    ax.grid(False)
+
+
+def h6_ranking_figure(ranking: pd.DataFrame):
+    """One panel per method, with the position of each dimension in each profile."""
+    fig, axes = plt.subplots(1, len(H6_METHOD_TITLES), figsize=(BODY_WIDTH, 3.3), sharey=True)
+    for ax, (method, title) in zip(axes, H6_METHOD_TITLES.items()):
+        _draw_positions(ax, h6_positions(ranking, method))
+        ax.set_title(title)
+    axes[0].set_yticks(range(len(DIMENSIONS)), [DIMENSION_LABELS[d] for d in DIMENSIONS])
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.text(
+        0.5,
+        0.005,
+        f"Posición de cada dimensión (1 es la más importante). En azul oscuro, las {TOP_K} primeras de cada perfil",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        color="#4A4D5C",
+    )
+    return fig
+
+
+@body_figure
+def figure_h6_ranking(ranking: pd.DataFrame) -> None:
+    """Position of each dimension by profile and method (permutation, Gini and SHAP)."""
+    save(h6_ranking_figure(ranking), "h6_ranking_por_perfil")
+
+
 # -- Dimensions of each set ------------------------------------------------------------------
 
 
@@ -667,6 +729,7 @@ def main() -> None:
     h4_ratios = save_h4(tuned, default_results)["h4-cocientes"]
     figure_h4(h4_ratios)
     figure_h4(h4_ratios, "default")
+    figure_h6_ranking(pd.read_csv(RESULTS / "h6-ranking.csv"))
 
 
 if __name__ == "__main__":
