@@ -1,16 +1,18 @@
-"""Expected importance of each dimension per profile (table 2.5 of the thesis), from configs/."""
+"""Expected importance of each dimension per profile, from table 2.5 of the thesis (configs/)."""
 
 from pathlib import Path
 
 import pandas as pd
 
-from urban_accessibility_ml.config import CONFIGS_DIR, DIMENSIONS, PROFILES
+from urban_accessibility_ml.config import CONFIGS_DIR, DIMENSIONS
 
-EXPECTED_FILE = CONFIGS_DIR / "h6_importancia_esperada.csv"
-HIGH = "mucho"  # weight that counts as "expected to matter a lot"
-COLUMNS = ["perfil", "dimension", "peso_esperado"]
-_PROFILES = [p for p in PROFILES if p != "global"]
-
+HIGH = "mucho"  # more than half of the requirements of the dimension are "si"
+OTHER = "resto"
+GROUPS = {  # profile of the dataset -> columns of table 2.5 it groups
+    "funcional": ["silla_ruedas", "movilidad_reducida"],
+    "sensorial": ["visual", "hipoacusia"],
+    "cognitiva": ["cognitiva"],
+}
 REQUIREMENTS_FILE = CONFIGS_DIR / "h6_importancia_requisitos.csv"  # table 2.5 as in the thesis
 SOURCE_PROFILES = ["silla_ruedas", "movilidad_reducida", "visual", "hipoacusia", "cognitiva"]
 REQUIREMENTS_COLUMNS = ["dimension", "requisito", *SOURCE_PROFILES]
@@ -33,24 +35,21 @@ def load_requirements(path: Path = REQUIREMENTS_FILE) -> pd.DataFrame:
     return table
 
 
-def load_expected(path: Path = EXPECTED_FILE) -> pd.DataFrame:
+def expected_weights(requirements: pd.DataFrame) -> pd.DataFrame:
     """
-    Read and validate the table. A file with only the header gives an empty table.
+    Expected weight of each dimension in each profile of the dataset, from table 2.5.
 
-    :raises ValueError: if the columns, the profiles or the dimensions are not the expected ones,
-        if a weight is empty, if a pair is repeated or if the 3 x 7 pairs are not all there.
+    A requirement is "si" for a profile if it is "si" in all the columns the profile groups. A
+    dimension weighs HIGH if more than half of its requirements are "si", and OTHER if not.
+
+    :return: table (perfil, dimension, peso_esperado), the dimensions in config.DIMENSIONS order.
     """
-    table = pd.read_csv(path, dtype=str)
-    if list(table.columns) != COLUMNS:
-        raise ValueError(f"Columns must be {COLUMNS}, not {list(table.columns)}")
-    if table.empty:
-        return table
-    _check(table["perfil"].isin(_PROFILES).all(), f"perfil must be one of {_PROFILES}")
-    _check(table["dimension"].isin(DIMENSIONS).all(), f"dimension must be one of {DIMENSIONS}")
-    _check(table["peso_esperado"].notna().all(), "peso_esperado cannot be empty")
-    _check(not table.duplicated(["perfil", "dimension"]).any(), "repeated perfil and dimension")
-    _check(len(table) == len(_PROFILES) * len(DIMENSIONS), "must have the 3 x 7 pairs")
-    return table
+    rows = []
+    for profile, columns in GROUPS.items():
+        high = (requirements[columns] == "si").all(axis=1)
+        share = high.groupby(requirements["dimension"]).mean().reindex(DIMENSIONS).dropna()
+        rows += [[profile, d, HIGH if v > 0.5 else OTHER] for d, v in share.items()]
+    return pd.DataFrame(rows, columns=["perfil", "dimension", "peso_esperado"])
 
 
 def expected_in_top(top: dict[str, list[str]], expected: pd.DataFrame) -> pd.DataFrame:

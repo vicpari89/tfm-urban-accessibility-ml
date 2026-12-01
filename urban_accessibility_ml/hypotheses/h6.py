@@ -6,7 +6,11 @@ from pathlib import Path
 import pandas as pd
 
 from urban_accessibility_ml.config import DIMENSIONS, PROFILES, REPORTS_DIR
-from urban_accessibility_ml.hypotheses.h6_expected import expected_in_top, load_expected
+from urban_accessibility_ml.hypotheses.h6_expected import (
+    expected_in_top,
+    expected_weights,
+    load_requirements,
+)
 
 TOP_K = 3  # dimensions in the top of each profile
 REFUTED_MIN_COMMON = 2  # refuted if the three pairs share this many or more
@@ -64,9 +68,9 @@ def save_h6(
         "h6-comparacion-perfiles": comparison,
         "h6-veredicto": _verdict_by_method(comparison),
     }
-    expected = load_expected()
-    if not expected.empty:
-        tables["h6-esperada"] = _expected_by_method(rankings, expected)
+    expected = expected_weights(load_requirements())
+    tables["h6-importancia-esperada"] = expected
+    tables["h6-esperada"] = _expected_by_method(rankings, expected)
     _write_csv_files(tables, folder)
     return tables
 

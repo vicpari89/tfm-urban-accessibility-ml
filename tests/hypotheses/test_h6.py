@@ -76,7 +76,13 @@ def test_save_h6_writes_the_tables(tmp_path):
     ]
     table = pd.DataFrame(rows, columns=["perfil", "fold", "dimension", "media"])
     tables = save_h6({"permutacion": table}, tmp_path)
-    assert set(tables) == {"h6-ranking", "h6-comparacion-perfiles", "h6-veredicto"}
+    assert set(tables) == {
+        "h6-ranking",
+        "h6-comparacion-perfiles",
+        "h6-veredicto",
+        "h6-importancia-esperada",
+        "h6-esperada",
+    }
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"{n}.csv" for n in tables)
     row = tables["h6-veredicto"].iloc[0]
     assert (row["metodo"], row["minimo"], row["maximo"], row["veredicto"]) == (
