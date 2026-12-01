@@ -1,6 +1,10 @@
 """Permutation importance of the dimensions of one profile, on the test rows of each fold.
 
 Setting of H6 (hypotheses/h6.py): tuned random forest, "completo" feature set, "mixed" partition.
+
+Docs:
+    - API:        https://scikit-learn.org/stable/modules/generated/sklearn.inspection.permutation_importance.html
+    - User guide: https://scikit-learn.org/stable/modules/permutation_importance.html
 """
 
 import pandas as pd

@@ -1,4 +1,9 @@
-"""Gini importance of the dimensions of one profile, in the trained model of each fold."""
+"""Gini importance of the dimensions of one profile, in the trained model of each fold.
+
+Docs:
+    - API:        https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html (attribute feature_importances_)
+    - User guide: https://scikit-learn.org/stable/modules/ensemble.html#random-forest-feature-importance
+"""
 
 import pandas as pd
 
