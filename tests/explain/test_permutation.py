@@ -5,14 +5,11 @@ import pytest
 from urban_accessibility_ml.config import DIMENSIONS
 from urban_accessibility_ml.explain.permutation import (
     COLUMNS,
-    MODEL,
     _importance_rows,
     permutation_by_fold,
 )
-from urban_accessibility_ml.preprocessing.split import split_mixed
 
 PROFILE = "funcional"
-CODES = {"C": 0.0, "B": 0.5, "A": 1.0}
 
 
 def test_importance_rows_follow_the_dimensions():
@@ -25,26 +22,9 @@ def test_importance_rows_follow_the_dimensions():
     assert [r[2] for r in rows] == DIMENSIONS
 
 
-@pytest.fixture
-def informative_df(city_df):
-    """Only pendiente tells the class; the other 6 dimensions are constant."""
-    df = city_df.copy()
-    for d in DIMENSIONS:
-        df[f"puntuacion_{d}_{PROFILE}"] = 0.3
-    df[f"puntuacion_pendiente_{PROFILE}"] = df["clase_funcional"].map(CODES)
-    return df
-
-
-def best_params_of_every_fold(df):
-    return {
-        f"mixed/both/{s.fold}|{','.join(sorted(DIMENSIONS))}|{MODEL}": {"max_depth": 3}
-        for s in split_mixed(df)
-    }
-
-
-def test_only_the_informative_dimension_matters(informative_df):
+def test_only_the_informative_dimension_matters(informative_df, best_params):
     table = permutation_by_fold(
-        informative_df, PROFILE, best_params_of_every_fold(informative_df), n_repeats=3
+        informative_df, PROFILE, best_params, n_repeats=3
     )
     assert list(table.columns) == COLUMNS
     assert len(table) == 5 * len(DIMENSIONS)

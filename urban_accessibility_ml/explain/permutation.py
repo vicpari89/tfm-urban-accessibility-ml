@@ -7,12 +7,8 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 
 from urban_accessibility_ml.config import DIMENSIONS, SEED
-from urban_accessibility_ml.modeling.train import params_for, train_model
-from urban_accessibility_ml.preprocessing.features import get_xy
-from urban_accessibility_ml.preprocessing.split import ID_COL, split_mixed
+from urban_accessibility_ml.explain.folds import fitted_folds
 
-FEATURE_SET = "completo"
-MODEL = "random_forest"
 SCORING = "f1_macro"
 N_REPEATS = 10
 COLUMNS = ["perfil", "fold", "dimension", "media", "desv"]
@@ -35,16 +31,12 @@ def permutation_by_fold(
         are the mean and standard deviation over the repeats.
     :raises KeyError: if a fold has no tuned hyperparameters.
     """
-    indexed = df.set_index(ID_COL, drop=False)
-    X, y = get_xy(indexed, FEATURE_SET, profile)
     rows = []
-    for split in split_mixed(indexed):
-        params = params_for(hyperparameters, split, FEATURE_SET, MODEL)
-        model = train_model(MODEL, X.loc[split.train_ids], y.loc[split.train_ids], params)
+    for split, model, X_test, y_test in fitted_folds(df, profile, hyperparameters):
         result = permutation_importance(
             model,
-            X.loc[split.test_ids],
-            y.loc[split.test_ids],
+            X_test,
+            y_test,
             scoring=SCORING,
             n_repeats=n_repeats,
             random_state=SEED,
