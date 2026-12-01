@@ -1,0 +1,10 @@
+perfil,esperadas_mucho,en_top,metodo
+funcional,1,0,permutacion
+sensorial,1,0,permutacion
+cognitiva,1,0,permutacion
+funcional,1,0,gini
+sensorial,1,0,gini
+cognitiva,1,0,gini
+funcional,1,0,shap
+sensorial,1,0,shap
+cognitiva,1,0,shap
