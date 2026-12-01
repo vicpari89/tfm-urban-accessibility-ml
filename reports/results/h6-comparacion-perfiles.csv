@@ -5,3 +5,6 @@ sensorial,cognitiva,2,"anchura,mobiliario",0.5,permutacion
 funcional,sensorial,2,"cruces,anchura",0.5,gini
 funcional,cognitiva,2,"cruces,pavimento",0.642857142857143,gini
 sensorial,cognitiva,2,"mobiliario,cruces",0.4642857142857144,gini
+funcional,sensorial,2,"anchura,cruces",0.642857142857143,shap
+funcional,cognitiva,3,"anchura,cruces,pavimento",0.7857142857142859,shap
+sensorial,cognitiva,2,"anchura,cruces",0.4642857142857144,shap

@@ -5,3 +5,6 @@ gini,sensorial,3,3,10
 permutacion,cognitiva,2,3,10
 permutacion,funcional,2,3,10
 permutacion,sensorial,2,3,10
+shap,cognitiva,2,3,10
+shap,funcional,3,3,10
+shap,sensorial,2,3,10
