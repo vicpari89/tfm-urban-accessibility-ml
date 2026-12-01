@@ -2,9 +2,11 @@ import pandas as pd
 import pytest
 
 from urban_accessibility_ml.config import DIMENSIONS
+from urban_accessibility_ml.hypotheses import h6
 from urban_accessibility_ml.hypotheses.h6 import (
     compare_profiles,
     importance_ranking,
+    save_h6,
     top_dimensions,
     verdict,
 )
@@ -63,3 +65,26 @@ def test_compare_profiles_counts_and_correlates():
 )
 def test_verdict(counts, expected):
     assert verdict(pd.Series(counts)) == expected
+
+
+def test_save_h6_writes_the_tables(tmp_path):
+    rows = [
+        [profile, fold, dimension, value]
+        for profile, order in [("funcional", A), ("sensorial", A), ("cognitiva", SHARES_TWO)]
+        for fold in (0, 1)
+        for dimension, value in order.items()
+    ]
+    table = pd.DataFrame(rows, columns=["perfil", "fold", "dimension", "media"])
+    tables = save_h6({"permutacion": table}, tmp_path)
+    assert set(tables) == {"h6-ranking", "h6-comparacion-perfiles", "h6-veredicto"}
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"{n}.csv" for n in tables)
+    row = tables["h6-veredicto"].iloc[0]
+    assert (row["metodo"], row["minimo"], row["maximo"], row["veredicto"]) == (
+        "permutacion",
+        2,
+        3,
+        "refutada",
+    )
+    ranking_rows = tables["h6-ranking"]
+    assert len(ranking_rows) == 3 * 7
+    assert ranking_rows["en_top"].sum() == 3 * h6.TOP_K

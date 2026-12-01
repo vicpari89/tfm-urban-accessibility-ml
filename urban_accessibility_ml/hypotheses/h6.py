@@ -1,10 +1,12 @@
 """Rule of H6, fixed before looking at any importance. The explanation goes in notebook 0.17."""
 
 from itertools import combinations
+from pathlib import Path
 
 import pandas as pd
 
-from urban_accessibility_ml.config import DIMENSIONS, PROFILES
+from urban_accessibility_ml.config import DIMENSIONS, PROFILES, REPORTS_DIR
+from urban_accessibility_ml.hypotheses.h6_expected import expected_in_top, load_expected
 
 TOP_K = 3  # dimensions in the top of each profile
 REFUTED_MIN_COMMON = 2  # refuted if the three pairs share this many or more
@@ -41,3 +43,72 @@ def verdict(common_counts: pd.Series) -> str:
     if (common_counts <= NOT_REFUTED_MAX_COMMON).all():
         return "no refutada"
     return "depende"
+
+
+def save_h6(
+    importances: dict[str, pd.DataFrame], folder: Path = REPORTS_DIR / "results"
+) -> dict[str, pd.DataFrame]:
+    """
+    Compare the profiles with each method and write the tables in reports/results/ (h6-*.csv).
+
+    :param importances: {method: long table of all the profiles}, methods of METHOD_COLUMN.
+    """
+    rankings = _rankings_by_method(importances)
+    comparison = _comparison_by_method(rankings)
+    tables = {
+        "h6-ranking": _rankings_table(rankings),
+        "h6-comparacion-perfiles": comparison,
+        "h6-veredicto": _verdict_by_method(comparison),
+    }
+    expected = load_expected()
+    if not expected.empty:
+        tables["h6-esperada"] = _expected_by_method(rankings, expected)
+    _write_csv_files(tables, folder)
+    return tables
+
+
+def _rankings_by_method(importances: dict[str, pd.DataFrame]) -> dict[str, dict[str, pd.Series]]:
+    return {
+        method: {
+            profile: importance_ranking(table[table["perfil"] == profile], METHOD_COLUMN[method])
+            for profile in H6_PROFILES
+        }
+        for method, table in importances.items()
+    }
+
+
+def _comparison_by_method(rankings: dict[str, dict[str, pd.Series]]) -> pd.DataFrame:
+    parts = [compare_profiles(r).assign(metodo=m) for m, r in rankings.items()]
+    return pd.concat(parts, ignore_index=True)
+
+
+def _verdict_by_method(comparison: pd.DataFrame) -> pd.DataFrame:
+    counts = comparison.groupby("metodo")["en_comun"].agg(["min", "max", verdict])
+    names = {"min": "minimo", "max": "maximo", "verdict": "veredicto"}
+    return counts.rename(columns=names).reset_index()
+
+
+def _expected_by_method(
+    rankings: dict[str, dict[str, pd.Series]], expected: pd.DataFrame
+) -> pd.DataFrame:
+    parts = []
+    for method, by_profile in rankings.items():
+        tops = {profile: top_dimensions(r) for profile, r in by_profile.items()}
+        parts.append(expected_in_top(tops, expected).assign(metodo=method))
+    return pd.concat(parts, ignore_index=True)
+
+
+def _write_csv_files(tables: dict[str, pd.DataFrame], folder: Path) -> None:
+    for name, table in tables.items():
+        table.to_csv(Path(folder) / f"{name}.csv", index=False)
+
+
+def _rankings_table(rankings: dict[str, dict[str, pd.Series]]) -> pd.DataFrame:
+    rows = [
+        [m, p, d, value, position + 1, position < TOP_K]
+        for m, by_profile in rankings.items()
+        for p, ranking in by_profile.items()
+        for position, (d, value) in enumerate(ranking.items())
+    ]
+    columns = ["metodo", "perfil", "dimension", "importancia", "posicion", "en_top"]
+    return pd.DataFrame(rows, columns=columns)
