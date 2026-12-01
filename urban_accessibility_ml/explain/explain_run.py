@@ -14,6 +14,7 @@ from urban_accessibility_ml.data.pipeline import UNIFIED_FILE
 from urban_accessibility_ml.explain.gini import gini_by_fold
 from urban_accessibility_ml.explain.permutation import permutation_by_fold
 from urban_accessibility_ml.hypotheses.h6 import H6_PROFILES, save_h6
+from urban_accessibility_ml.hypotheses.h6_stability import save_stability
 from urban_accessibility_ml.modeling.experiments_run import BEST_PARAMS_FILE
 from urban_accessibility_ml.modeling.tuning.tuning_results import load_best_params
 
@@ -35,6 +36,7 @@ def main() -> None:
             tables.append(table)
         importances[method] = pd.concat(tables, ignore_index=True)
     save_h6(importances, folder)
+    save_stability(importances, folder)
     logger.info(f"Saved the tables of H6 in {folder}")
 
 
