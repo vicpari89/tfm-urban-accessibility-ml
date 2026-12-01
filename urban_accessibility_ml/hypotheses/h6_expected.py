@@ -57,13 +57,14 @@ def expected_weights(requirements: pd.DataFrame, criterion: str = "todas") -> pd
 
 
 def expected_in_top(top: dict[str, list[str]], expected: pd.DataFrame) -> pd.DataFrame:
-    """Per profile: dimensions with HIGH expected weight and how many of them are in its top."""
+    """Per profile: dimensions with HIGH expected weight, and how many (and which) are in its top."""
     rows = []
     for profile, dimensions in top.items():
         high = expected[(expected["perfil"] == profile) & (expected["peso_esperado"] == HIGH)]
-        high = list(high["dimension"])
-        rows.append([profile, len(high), sum(d in dimensions for d in high)])
-    return pd.DataFrame(rows, columns=["perfil", "esperadas_mucho", "en_top"])
+        in_top = [d for d in high["dimension"] if d in dimensions]
+        rows.append([profile, len(high), len(in_top), ",".join(in_top)])
+    columns = ["perfil", "esperadas_mucho", "en_top", "dimensiones_en_top"]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def _check(condition: bool, message: str) -> None:

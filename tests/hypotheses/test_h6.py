@@ -111,4 +111,4 @@ def test_expected_by_method_counts_the_expected_dimensions_in_the_top():
         columns=["perfil", "dimension", "peso_esperado"],
     )
     result = expected_by_method(ranking, expected)
-    assert result.values.tolist() == [["funcional", 2, 1, "gini"]]
+    assert result.values.tolist() == [["funcional", 2, 1, "pendiente", "gini"]]

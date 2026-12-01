@@ -96,7 +96,7 @@ def test_expected_in_top_counts_the_high_weights():
     )
     top = {"funcional": ["pendiente", "pavimento", "cruces"], "sensorial": ["anchura"]}
     result = expected_in_top(top, expected)
-    assert result.values.tolist() == [["funcional", 2, 1], ["sensorial", 0, 0]]
+    assert result.values.tolist() == [["funcional", 2, 1, "pendiente"], ["sensorial", 0, 0, ""]]
 
 
 def test_weights_with_at_least_one_column_in_si():
