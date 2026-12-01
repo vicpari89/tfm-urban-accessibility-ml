@@ -29,3 +29,6 @@ nav:
       - "0.12 Matriz con hiperparámetros ajustados": notebooks/0.12-tuned-experiment-matrix.ipynb
       - "0.13 Variantes del ajuste": notebooks/0.13-tuning-variants.ipynb
       - "0.14 Sensibilidad al umbral": notebooks/0.14-threshold-sensitivity.ipynb
+      - "0.15 Contraste de hipótesis": notebooks/0.15-hypothesis-testing.ipynb
+      - "0.16 Transferencia entre ciudades": notebooks/0.16-city-transfer.ipynb
+      - "0.17 Importancia por perfil": notebooks/0.17-feature-importance-by-profile.ipynb

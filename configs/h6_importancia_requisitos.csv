@@ -1,0 +1,27 @@
+dimension,requisito,silla_ruedas,movilidad_reducida,visual,hipoacusia,cognitiva
+pendiente,Pendiente longitudinal (≤ 6 %),si,si,parcial,no,parcial
+pendiente,Pendiente transversal (≤ 2 %),si,parcial,parcial,no,parcial
+pendiente,Pendiente del vado,si,si,parcial,no,parcial
+anchura,"Anchura libre de paso (≥ 1,80 m)",si,si,parcial,parcial,si
+anchura,"Altura libre de paso (≥ 2,20 m)",parcial,parcial,si,parcial,parcial
+pavimento,Resbaladicidad,si,si,si,parcial,parcial
+pavimento,Continuidad y resaltes (hasta 4 mm),si,si,si,parcial,parcial
+pavimento,Pavimento táctil de encaminamiento,parcial,parcial,si,no,parcial
+pavimento,Pavimento táctil de advertencia,parcial,parcial,si,no,parcial
+cruces,Dimensiones del vado / cruce,si,si,parcial,parcial,parcial
+cruces,Semaforización: pulsador (altura y accionamiento),si,parcial,parcial,no,parcial
+cruces,Semaforización: avisador acústico / óptico,no,no,si,si,parcial
+cruces,Isletas de refugio,si,si,parcial,parcial,si
+mobiliario,"Ubicación (alineado, fuera del itinerario)",si,si,si,parcial,si
+mobiliario,Dimensiones y alturas (elementos elevados),si,parcial,si,parcial,parcial
+mobiliario,Franja libre de paso / terrazas,si,si,si,parcial,si
+mobiliario,"Bolardos (alineación, altura y contraste)",parcial,parcial,si,parcial,parcial
+senalizacion,"Legibilidad, contraste y tamaño",parcial,parcial,si,si,si
+senalizacion,Altura de los paneles de información,si,parcial,si,parcial,parcial
+senalizacion,"Información escrita (lectura fácil, pictogramas)",no,no,parcial,si,si
+senalizacion,Señalización táctil (braille y alto relieve),no,no,si,no,parcial
+senalizacion,Información sonora / bucle magnético,no,no,si,si,parcial
+senalizacion,Elementos transparentes (bandas opacas de contraste),parcial,parcial,si,parcial,parcial
+iluminacion,Niveles de iluminación,parcial,parcial,si,si,si
+iluminacion,Uniformidad luminosa,parcial,parcial,si,si,si
+iluminacion,Detección de obstáculos,si,si,si,parcial,si

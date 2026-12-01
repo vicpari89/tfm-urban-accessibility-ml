@@ -97,6 +97,11 @@ experiments: requirements
 sensitivity: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.sensitivity_run
 
+## Compute the importances of H6 (permutation, Gini and SHAP) of the three profiles and write the h6-*.csv in reports/results/
+.PHONY: shap
+shap: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.explain.explain_run
+
 ## Build the documentation site in docs/site/ (runs the notebooks; EXECUTE=0 skips it)
 .PHONY: docs
 docs:

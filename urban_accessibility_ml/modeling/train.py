@@ -54,11 +54,11 @@ def run_one(
     X_test, y_test = X.loc[split.test_ids], y.loc[split.test_ids]
 
     # 3. Train
-    model = _train(
+    model = train_model(
         model_name,
         X_train,
         y_train,
-        _params_for(
+        params_for(
             hyperparameters, split, feature_set, model_name, threshold, fallback_to_complete
         ),
     )
@@ -83,7 +83,7 @@ def run_one(
     }
 
 
-def _params_for(
+def params_for(
     hyperparameters: dict | None,
     split: Split,
     feature_set: str,
@@ -108,7 +108,7 @@ def _params_for(
     return hyperparameters[key]
 
 
-def _train(
+def train_model(
     model_name: str, X_train: pd.DataFrame, y_train: pd.Series, params: dict | None = None
 ) -> BaseEstimator:
     """
