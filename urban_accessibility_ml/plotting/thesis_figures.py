@@ -542,6 +542,13 @@ def figure_b(states: pd.DataFrame) -> None:
 # -- Figure of H4 (6.5) -------------------------------------------------------------------------
 
 
+# matrix -> (value of "matriz" in the ratios, hyperparameters in the note, suffix of the file)
+H4_MATRICES = {
+    "tuned": ("ajustada", "ajustados", ""),
+    "default": ("por defecto", "por defecto", "_defecto"),
+}
+
+
 def _direction_title(direction: str) -> str:
     return direction.replace("->", " → ")
 
@@ -584,14 +591,15 @@ def _draw_ratios_of_direction(ax, data: pd.DataFrame, colors: list) -> None:
 
 
 @body_figure
-def figure_h4(ratios: pd.DataFrame) -> None:
+def figure_h4(ratios: pd.DataFrame, matrix: str = "tuned") -> None:
     """One panel per direction: macro F1 between cities over macro F1 within the destination city."""
-    tuned = ratios[ratios["matriz"] == "ajustada"]
-    directions = tuned["direccion"].unique()
+    name, hyperparameters, suffix = H4_MATRICES[matrix]
+    data = ratios[ratios["matriz"] == name]
+    directions = data["direccion"].unique()
     colors = sequential_colors(len(MODELS))
     fig, axes = plt.subplots(1, len(directions), figsize=(BODY_WIDTH, 3.6), sharey=True)
     for ax, direction in zip(axes, directions):
-        _draw_ratios_of_direction(ax, tuned[tuned["direccion"] == direction], colors)
+        _draw_ratios_of_direction(ax, data[data["direccion"] == direction], colors)
         ax.set_title(_direction_title(direction))
     axes[0].set_ylabel("F1 entre ciudades / F1 dentro\nde la ciudad de destino")
     handles, names = axes[0].get_legend_handles_labels()
@@ -599,18 +607,17 @@ def figure_h4(ratios: pd.DataFrame) -> None:
     fig.legend(
         handles, names, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 0.04)
     )
-    fig.suptitle("H4: transferencia entre ciudades", fontsize=9, fontweight="bold")
     fig.tight_layout(rect=(0, 0.17, 1, 1))
     fig.text(
         0.5,
         0.005,
-        "Hiperparámetros ajustados y conjunto completo",
+        f"Hiperparámetros {hyperparameters} y conjunto completo",
         ha="center",
         va="bottom",
         fontsize=8,
         color="#4A4D5C",
     )
-    save(fig, "h4_cociente_entre_ciudades")
+    save(fig, "h4_cociente_entre_ciudades" + suffix)
 
 
 # -- Dimensions of each set ------------------------------------------------------------------
@@ -657,7 +664,9 @@ def main() -> None:
     figure_f1_by_set(tuned)
     figure_f1_percentage(tuned, default_results)
     save_f1_loss(tuned, default_results)
-    figure_h4(save_h4(tuned, default_results)["h4-cocientes"])
+    h4_ratios = save_h4(tuned, default_results)["h4-cocientes"]
+    figure_h4(h4_ratios)
+    figure_h4(h4_ratios, "default")
 
 
 if __name__ == "__main__":
