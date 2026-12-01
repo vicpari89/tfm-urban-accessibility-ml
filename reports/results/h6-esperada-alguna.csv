@@ -1,0 +1,10 @@
+perfil,esperadas_mucho,en_top,dimensiones_en_top,metodo
+funcional,3,1,cruces,permutacion
+sensorial,4,1,mobiliario,permutacion
+cognitiva,1,0,,permutacion
+funcional,3,1,cruces,gini
+sensorial,4,1,mobiliario,gini
+cognitiva,1,0,,gini
+funcional,3,1,cruces,shap
+sensorial,4,1,mobiliario,shap
+cognitiva,1,0,,shap

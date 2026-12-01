@@ -62,15 +62,20 @@ def save_h6(
     :param importances: {method: long table of all the profiles}, methods of METHOD_COLUMN.
     """
     rankings = _rankings_by_method(importances)
+    ranking = _rankings_table(rankings)
     comparison = _comparison_by_method(rankings)
+    requirements = load_requirements()
+    expected = expected_weights(requirements)
     tables = {
-        "h6-ranking": _rankings_table(rankings),
+        "h6-ranking": ranking,
         "h6-comparacion-perfiles": comparison,
         "h6-veredicto": _verdict_by_method(comparison),
+        "h6-importancia-esperada": expected,
+        "h6-esperada": expected_by_method(ranking, expected),
+        "h6-esperada-alguna": expected_by_method(
+            ranking, expected_weights(requirements, "alguna")
+        ),
     }
-    expected = expected_weights(load_requirements())
-    tables["h6-importancia-esperada"] = expected
-    tables["h6-esperada"] = expected_by_method(_rankings_table(rankings), expected)
     _write_csv_files(tables, folder)
     return tables
 

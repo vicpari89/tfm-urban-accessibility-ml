@@ -83,6 +83,7 @@ def test_save_h6_writes_the_tables(tmp_path):
         "h6-veredicto",
         "h6-importancia-esperada",
         "h6-esperada",
+        "h6-esperada-alguna",
     }
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"{n}.csv" for n in tables)
     row = tables["h6-veredicto"].iloc[0]
@@ -112,3 +113,29 @@ def test_expected_by_method_counts_the_expected_dimensions_in_the_top():
     )
     result = expected_by_method(ranking, expected)
     assert result.values.tolist() == [["funcional", 2, 1, "pendiente", "gini"]]
+
+
+def test_save_h6_writes_the_comparison_with_the_less_strict_criterion(tmp_path):
+    # With "alguna" the expected dimensions of table 2.5 are, in funcional, pendiente, cruces and
+    # mobiliario (3), in sensorial, pavimento, senalizacion, iluminacion and mobiliario (4), and in
+    # cognitiva, iluminacion (1). The top of 3 of each profile is built to have, by hand, cruces in
+    # funcional (1 of 3), mobiliario in sensorial (1 of 4) and none in cognitiva.
+    orders = {
+        "funcional": ["cruces", "anchura", "pavimento", "pendiente", "senalizacion", "iluminacion", "mobiliario"],
+        "sensorial": ["mobiliario", "anchura", "cruces", "pendiente", "pavimento", "senalizacion", "iluminacion"],
+        "cognitiva": ["anchura", "cruces", "pavimento", "pendiente", "senalizacion", "iluminacion", "mobiliario"],
+    }  # fmt: skip
+    rows = [
+        [profile, 0, dimension, value]
+        for profile, order in orders.items()
+        for dimension, value in ranking(order).items()
+    ]
+    table = pd.DataFrame(rows, columns=["perfil", "fold", "dimension", "media"])
+    result = save_h6({"permutacion": table}, tmp_path)["h6-esperada-alguna"]
+    assert result.values.tolist() == [
+        ["funcional", 3, 1, "cruces", "permutacion"],
+        ["sensorial", 4, 1, "mobiliario", "permutacion"],
+        ["cognitiva", 1, 0, "", "permutacion"],
+    ]
+    saved = pd.read_csv(tmp_path / "h6-esperada-alguna.csv", keep_default_na=False)
+    assert saved.values.tolist() == result.values.tolist()
