@@ -4,6 +4,7 @@ import pytest
 from urban_accessibility_ml.config import DIMENSIONS
 from urban_accessibility_ml.hypotheses import h6
 from urban_accessibility_ml.hypotheses.h6 import (
+    chance_of_sharing,
     compare_profiles,
     expected_by_method,
     importance_ranking,
@@ -139,3 +140,16 @@ def test_save_h6_writes_the_comparison_with_the_less_strict_criterion(tmp_path):
     ]
     saved = pd.read_csv(tmp_path / "h6-esperada-alguna.csv", keep_default_na=False)
     assert saved.values.tolist() == result.values.tolist()
+
+
+def test_chance_of_sharing_two_or_more_dimensions_of_3_among_7():
+    # 35 possible tops of 3 among 7. Sharing exactly 2 -> C(3,2)*C(4,1) = 12, and 3 -> C(3,3) = 1.
+    assert chance_of_sharing() == pytest.approx(13 / 35)
+
+
+@pytest.mark.parametrize(
+    "min_common, expected",
+    [(0, 1), (1, 31 / 35), (2, 13 / 35), (3, 1 / 35)],  # sharing 0 is 4 of 35
+)
+def test_chance_of_sharing_for_each_minimum(min_common, expected):
+    assert chance_of_sharing(min_common) == pytest.approx(expected)

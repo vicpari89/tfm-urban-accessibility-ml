@@ -1,6 +1,7 @@
 """Rule of H6, fixed before looking at any importance. The explanation goes in notebook 0.17."""
 
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 import pandas as pd
@@ -42,6 +43,14 @@ def compare_profiles(rankings: dict[str, pd.Series]) -> pd.DataFrame:
         rows.append([a, b, len(common), ",".join(common), spearman])
     columns = ["perfil_a", "perfil_b", "en_comun", "dimensiones_en_comun", "spearman"]
     return pd.DataFrame(rows, columns=columns)
+
+
+def chance_of_sharing(
+    min_common: int = REFUTED_MIN_COMMON, k: int = TOP_K, n_dimensions: int = len(DIMENSIONS)
+) -> float:
+    """Probability that two random tops of k dimensions among n share at least min_common (hypergeometric)."""
+    favourable = sum(comb(k, j) * comb(n_dimensions - k, k - j) for j in range(min_common, k + 1))
+    return favourable / comb(n_dimensions, k)
 
 
 def verdict(common_counts: pd.Series) -> str:
