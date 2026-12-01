@@ -97,3 +97,23 @@ def test_expected_in_top_counts_the_high_weights():
     top = {"funcional": ["pendiente", "pavimento", "cruces"], "sensorial": ["anchura"]}
     result = expected_in_top(top, expected)
     assert result.values.tolist() == [["funcional", 2, 1], ["sensorial", 0, 0]]
+
+
+def test_weights_with_at_least_one_column_in_si():
+    # funcional (silla de ruedas o movilidad reducida) -> pendiente 3 of 3 (mucho), anchura 1 of 2.
+    # sensorial (visual o hipoacusia) -> pendiente r1 and r2 (2 of 3, mucho), anchura 1 of 2.
+    # cognitiva has one column, so it does not change.
+    result = expected_weights(two_dimensions(), "alguna")
+    assert result.values.tolist() == [
+        ["funcional", "pendiente", "mucho"],
+        ["funcional", "anchura", "resto"],
+        ["sensorial", "pendiente", "mucho"],
+        ["sensorial", "anchura", "resto"],
+        ["cognitiva", "pendiente", "resto"],
+        ["cognitiva", "anchura", "mucho"],
+    ]
+
+
+def test_unknown_criterion_raises():
+    with pytest.raises(ValueError):
+        expected_weights(two_dimensions(), "mitad")

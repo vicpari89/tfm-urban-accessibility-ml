@@ -5,6 +5,7 @@ from urban_accessibility_ml.config import DIMENSIONS
 from urban_accessibility_ml.hypotheses import h6
 from urban_accessibility_ml.hypotheses.h6 import (
     compare_profiles,
+    expected_by_method,
     importance_ranking,
     save_h6,
     top_dimensions,
@@ -94,3 +95,20 @@ def test_save_h6_writes_the_tables(tmp_path):
     ranking_rows = tables["h6-ranking"]
     assert len(ranking_rows) == 3 * 7
     assert ranking_rows["en_top"].sum() == 3 * h6.TOP_K
+
+
+def test_expected_by_method_counts_the_expected_dimensions_in_the_top():
+    ranking = pd.DataFrame(
+        {
+            "metodo": "gini",
+            "perfil": "funcional",
+            "dimension": ["pendiente", "pavimento", "cruces", "anchura"],
+            "en_top": [True, True, True, False],
+        }
+    )
+    expected = pd.DataFrame(
+        [["funcional", "pendiente", "mucho"], ["funcional", "anchura", "mucho"]],
+        columns=["perfil", "dimension", "peso_esperado"],
+    )
+    result = expected_by_method(ranking, expected)
+    assert result.values.tolist() == [["funcional", 2, 1, "gini"]]

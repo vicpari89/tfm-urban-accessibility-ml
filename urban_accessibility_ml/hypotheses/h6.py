@@ -70,7 +70,7 @@ def save_h6(
     }
     expected = expected_weights(load_requirements())
     tables["h6-importancia-esperada"] = expected
-    tables["h6-esperada"] = _expected_by_method(rankings, expected)
+    tables["h6-esperada"] = expected_by_method(_rankings_table(rankings), expected)
     _write_csv_files(tables, folder)
     return tables
 
@@ -96,12 +96,18 @@ def _verdict_by_method(comparison: pd.DataFrame) -> pd.DataFrame:
     return counts.rename(columns=names).reset_index()
 
 
-def _expected_by_method(
-    rankings: dict[str, dict[str, pd.Series]], expected: pd.DataFrame
-) -> pd.DataFrame:
+def expected_by_method(ranking: pd.DataFrame, expected: pd.DataFrame) -> pd.DataFrame:
+    """
+    Expected dimensions with HIGH weight that are in the top of each profile, per method.
+
+    :param ranking: table like h6-ranking.csv (metodo, perfil, dimension, en_top).
+    """
     parts = []
-    for method, by_profile in rankings.items():
-        tops = {profile: top_dimensions(r) for profile, r in by_profile.items()}
+    for method, rows in ranking.groupby("metodo", sort=False):
+        tops = {
+            profile: list(r.loc[r["en_top"], "dimension"])
+            for profile, r in rows.groupby("perfil", sort=False)
+        }
         parts.append(expected_in_top(tops, expected).assign(metodo=method))
     return pd.concat(parts, ignore_index=True)
 

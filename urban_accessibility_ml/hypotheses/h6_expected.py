@@ -8,6 +8,7 @@ from urban_accessibility_ml.config import CONFIGS_DIR, DIMENSIONS
 
 HIGH = "mucho"  # more than half of the requirements of the dimension are "si"
 OTHER = "resto"
+CRITERIA = {"todas": "all", "alguna": "any"}  # criterion -> method of the grouped columns
 GROUPS = {  # profile of the dataset -> columns of table 2.5 it groups
     "funcional": ["silla_ruedas", "movilidad_reducida"],
     "sensorial": ["visual", "hipoacusia"],
@@ -35,18 +36,21 @@ def load_requirements(path: Path = REQUIREMENTS_FILE) -> pd.DataFrame:
     return table
 
 
-def expected_weights(requirements: pd.DataFrame) -> pd.DataFrame:
+def expected_weights(requirements: pd.DataFrame, criterion: str = "todas") -> pd.DataFrame:
     """
     Expected weight of each dimension in each profile of the dataset, from table 2.5.
 
-    A requirement is "si" for a profile if it is "si" in all the columns the profile groups. A
-    dimension weighs HIGH if more than half of its requirements are "si", and OTHER if not.
+    A requirement is "si" for a profile if it is "si" in all the columns the profile groups
+    (criterion "todas", the main one) or in at least one of them (criterion "alguna", only a
+    check). A dimension weighs HIGH if more than half of its requirements are "si", and OTHER if not.
 
     :return: table (perfil, dimension, peso_esperado), the dimensions in config.DIMENSIONS order.
+    :raises ValueError: if the criterion is not "todas" or "alguna".
     """
+    _check(criterion in CRITERIA, f"criterion must be one of {list(CRITERIA)}")
     rows = []
     for profile, columns in GROUPS.items():
-        high = (requirements[columns] == "si").all(axis=1)
+        high = getattr(requirements[columns] == "si", CRITERIA[criterion])(axis=1)
         share = high.groupby(requirements["dimension"]).mean().reindex(DIMENSIONS).dropna()
         rows += [[profile, d, HIGH if v > 0.5 else OTHER] for d, v in share.items()]
     return pd.DataFrame(rows, columns=["perfil", "dimension", "peso_esperado"])
