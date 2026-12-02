@@ -5,6 +5,7 @@ python -m urban_accessibility_ml.plotting.thesis_figures
 """
 
 import functools
+from itertools import product
 
 from matplotlib.colors import BoundaryNorm
 import matplotlib.pyplot as plt
@@ -35,6 +36,7 @@ from urban_accessibility_ml.hypotheses.refutation import (
     verdict_counts,
 )
 from urban_accessibility_ml.modeling.evaluate import summarize_folds
+from urban_accessibility_ml.modeling.noise import NOISY_FEATURE_SETS
 from urban_accessibility_ml.plotting.palettes import SERIES
 from urban_accessibility_ml.plotting.plots import (
     CMAP_SEC,
@@ -682,6 +684,63 @@ def figure_h6_ranking(ranking: pd.DataFrame) -> None:
     save(h6_ranking_figure(ranking), "h6_ranking_por_perfil")
 
 
+# -- Figure of the noise -------------------------------------------------------------------------
+
+
+def noise_loss_lines(loss: pd.DataFrame, feature_set: str, strategy: str) -> pd.DataFrame:
+    """Mean loss in % by level (rows) and model (columns) of one feature set and strategy."""
+    rows = loss[(loss["conjunto"] == feature_set) & (loss["estrategia"] == strategy)]
+    return rows.pivot(index="nivel", columns="modelo", values="perdida_media_pct")[MODELS]
+
+
+def noise_loss_figure(loss: pd.DataFrame):
+    """One panel per feature set (rows) and strategy (columns), with a line per model."""
+    sets = NOISY_FEATURE_SETS
+    fig, axes = plt.subplots(
+        len(sets), len(STRATEGIES), figsize=(BODY_WIDTH, 4.4), sharex=True, sharey=True
+    )
+    colors = sequential_colors(len(MODELS))
+    for (i, feature_set), (j, strategy) in product(enumerate(sets), enumerate(STRATEGIES)):
+        lines = noise_loss_lines(loss, feature_set, strategy)
+        for color, model in zip(colors, MODELS):
+            axes[i, j].plot(
+                lines.index,
+                lines[model],
+                marker="o",
+                markersize=3,
+                color=color,
+                label=MODEL_LABELS[model],
+            )
+        axes[i, j].axhline(0, color="black", linewidth=0.8)
+        axes[i, j].set_title(STRATEGY_LABELS[strategy] if i == 0 else "")
+    for i, feature_set in enumerate(sets):
+        axes[i, 0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 (%)")
+    levels = sorted(loss["nivel"].unique())
+    axes[-1, 0].set_xticks(levels, [str(level).replace(".", ",") for level in levels])
+    axes[-1, 1].set_xlabel("Nivel de ruido (desviaciones típicas)")
+    handles, names = axes[0, 0].get_legend_handles_labels()
+    fig.legend(
+        handles, names, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.04)
+    )
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.text(
+        0.5,
+        0.005,
+        "Media de los cuatro perfiles",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+        color="#4A4D5C",
+    )
+    return fig
+
+
+@body_figure
+def figure_noise_loss(loss: pd.DataFrame) -> None:
+    """Loss of macro F1 by noise level, by model, feature set and strategy."""
+    save(noise_loss_figure(loss), "ruido_perdida_f1")
+
+
 # -- Dimensions of each set ------------------------------------------------------------------
 
 
@@ -730,6 +789,7 @@ def main() -> None:
     figure_h4(h4_ratios)
     figure_h4(h4_ratios, "default")
     figure_h6_ranking(pd.read_csv(RESULTS / "h6-ranking.csv"))
+    figure_noise_loss(pd.read_csv(RESULTS / "ruido-perdida.csv"))
 
 
 if __name__ == "__main__":

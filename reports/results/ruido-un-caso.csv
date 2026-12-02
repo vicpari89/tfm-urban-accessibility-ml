@@ -1,0 +1,4 @@
+estrategia,conjunto,perfil,modelo,nivel,f1_sin_ruido,f1_con_ruido_media,f1_con_ruido_desv,perdida_pct
+mixed,cartografico_aereo,funcional,random_forest,0.1,0.881356509680062,0.775478359772205,0.015224816061241018,12.013089906863161
+mixed,cartografico_aereo,funcional,random_forest,0.25,0.881356509680062,0.7055911950275465,0.011691325899081595,19.94258994198833
+mixed,cartografico_aereo,funcional,random_forest,0.5,0.881356509680062,0.6320757835618745,0.016915775770442842,28.283756162268315

@@ -32,3 +32,4 @@ nav:
       - "0.15 Contraste de hipótesis": notebooks/0.15-hypothesis-testing.ipynb
       - "0.16 Transferencia entre ciudades": notebooks/0.16-city-transfer.ipynb
       - "0.17 Importancia por perfil": notebooks/0.17-feature-importance-by-profile.ipynb
+      - "0.18 Sensibilidad al ruido": notebooks/0.18-noise-sensitivity.ipynb
