@@ -102,6 +102,11 @@ sensitivity: requirements
 shap: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.explain.explain_run
 
+## Add noise to the test of the feature sets from images or maps and write reports/results/ruido.csv (several minutes)
+.PHONY: noise
+noise: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run
+
 ## Build the documentation site in docs/site/ (runs the notebooks; EXECUTE=0 skips it)
 .PHONY: docs
 docs:

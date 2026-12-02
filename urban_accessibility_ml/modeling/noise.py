@@ -10,6 +10,7 @@ from itertools import product
 
 import numpy as np
 import pandas as pd
+from tqdm.auto import tqdm
 
 from urban_accessibility_ml.config import PROFILES, SEED
 from urban_accessibility_ml.hypotheses.refutation import MODELS, STRATEGIES
@@ -109,9 +110,11 @@ def run_noise(
     indexed = df.set_index(ID_COL, drop=False)
     splits = [(i, s) for i, s in enumerate(build_all_splits(indexed)) if s.strategy in strategies]
     parts = []
-    for feature_set, profile in product(feature_sets, profiles):
+    for feature_set, profile, model_name in tqdm(
+        list(product(feature_sets, profiles, model_names)), desc="noise"
+    ):
         X, y = get_xy(indexed, feature_set, profile)
-        for model_name, (partition, split) in product(model_names, splits):
+        for partition, split in splits:
             params = params_for(hyperparameters, split, feature_set, model_name)
             fold = noise_by_fold(X, y, split, partition, params, model_name, levels, n_repeats)
             parts.append(fold.assign(conjunto=feature_set, perfil=profile, modelo=model_name))
