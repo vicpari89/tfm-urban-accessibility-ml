@@ -10,6 +10,8 @@ from urban_accessibility_ml.plotting.thesis_figures import (
     f1_percentage,
     h6_positions,
     h6_ranking_figure,
+    noise_loss_figure,
+    noise_loss_lines,
     threshold_labels,
 )
 
@@ -99,4 +101,51 @@ def test_h6_ranking_figure_writes_the_positions_and_marks_the_top_3_in_bold():
     cells = fig.axes[0].texts  # row by row: dimension x profile
     assert [t.get_text() for t in cells][:6] == ["6", "4", "6", "1", "1", "1"]
     assert sum(t.get_fontweight() == "bold" for t in cells) == 3 * 3  # 3 per profile
+    plt.close(fig)
+
+
+NOISE_LEVELS = [0.1, 0.25, 0.5]
+
+
+def noise_loss() -> pd.DataFrame:
+    """Mean loss of the model k (0 to 3 in MODELS order) at level 0.1, 0.25 and 0.5 is 10 + k, 25 + k, 50 + k."""
+    rows = [
+        [strategy, feature_set, model, level, level * 100 + k]
+        for strategy in ["within_city", "mixed", "cross_city"]
+        for feature_set in ["cartografico_aereo", "calle"]
+        for k, model in enumerate(MODELS)
+        for level in NOISE_LEVELS
+    ]
+    columns = ["estrategia", "conjunto", "modelo", "nivel", "perdida_media_pct"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def test_noise_loss_lines_has_a_row_per_level_and_a_column_per_model():
+    result = noise_loss_lines(noise_loss(), "calle", "mixed")
+    assert result.index.tolist() == NOISE_LEVELS
+    assert list(result.columns) == MODELS
+    assert result[MODELS[2]].tolist() == [12, 27, 52]  # model 2: 10 + 2, 25 + 2 and 50 + 2
+
+
+def test_noise_loss_figure_has_a_panel_per_feature_set_and_strategy_with_the_labels_in_spanish():
+    fig = noise_loss_figure(noise_loss())
+    assert len(fig.axes) == 6  # 2 feature sets x 3 strategies
+    top = [ax.get_title() for ax in fig.axes[:3]]
+    assert top == ["dentro de la ciudad", "mezclada", "entre ciudades"]
+    assert fig.axes[0].get_ylabel() == "cartográfico y aéreo\npérdida de F1 (%)"
+    assert [t.get_text() for t in fig.axes[3].get_xticklabels()] == ["0,1", "0,25", "0,5"]
+    assert fig._suptitle is None  # no title inside the figure
+    plt.close(fig)
+
+
+def test_noise_loss_figure_draws_a_line_per_model_with_its_values():
+    fig = noise_loss_figure(noise_loss())
+    lines = [line for line in fig.axes[0].lines if len(line.get_xdata()) == 3]
+    assert [line.get_label() for line in lines] == [
+        "regresión logística",
+        "random forest",
+        "XGBoost",
+        "LightGBM",
+    ]
+    assert lines[1].get_ydata().tolist() == [11, 26, 51]  # model 1: 10 + 1, 25 + 1 and 50 + 1
     plt.close(fig)
