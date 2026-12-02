@@ -1,11 +1,11 @@
 import pandas as pd
-import pytest
 
 from urban_accessibility_ml.hypotheses.refutation import MODELS, STATES
 from urban_accessibility_ml.modeling.noise_summary import (
     loss_by_level,
     noise_states,
     save_noise_summary,
+    state_changes,
     state_distribution,
 )
 
@@ -91,29 +91,50 @@ def test_noise_states_has_the_columns_of_the_case():
     ]
 
 
-def test_state_distribution_counts_the_cases_of_each_state_and_the_ones_that_change():
-    # Without noise 3 cases: 2 "no refutada" and 1 "depende", none changes. With level 0.5: 1 "depende"
-    # and 2 "refutada" (no case is "no refutada", so that column is 0), and 2 of them changed.
+def states_by_hand() -> pd.DataFrame:
+    """4 cases without noise ("no refutada" x2, "depende", "refutada") and with level 0.5, 3 changed."""
     rows = [
-        ["calle", 0.0, "no refutada", False], ["calle", 0.0, "no refutada", False],
-        ["calle", 0.0, "depende del modelo", False],
-        ["calle", 0.5, "depende del modelo", True], ["calle", 0.5, "refutada", True],
-        ["calle", 0.5, "refutada", False],
+        ["calle", 0.0, "no refutada", "no refutada", False], ["calle", 0.0, "no refutada", "no refutada", False],
+        ["calle", 0.0, "depende del modelo", "depende del modelo", False],
+        ["calle", 0.0, "refutada", "refutada", False],
+        ["calle", 0.5, "depende del modelo", "no refutada", True],
+        ["calle", 0.5, "depende del modelo", "no refutada", True],
+        ["calle", 0.5, "refutada", "depende del modelo", True],
+        ["calle", 0.5, "refutada", "refutada", False],
     ]  # fmt: skip
-    states = pd.DataFrame(rows, columns=["conjunto", "nivel", "estado", "cambia"])
-    result = state_distribution(states)
-    assert list(result.columns) == ["conjunto", "nivel", *STATES, "cambian"]
+    columns = ["conjunto", "nivel", "estado", "estado_sin_ruido", "cambia"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def test_state_distribution_counts_the_cases_of_each_state():
+    # Without noise 2 "no refutada", 1 "depende" and 1 "refutada". With 0.5, 0 "no refutada", 2 "depende" and 2 "refutada".
+    result = state_distribution(states_by_hand())
+    assert list(result.columns) == ["conjunto", "nivel", *STATES]
+    assert result.values.tolist() == [["calle", 0.0, 2, 1, 1], ["calle", 0.5, 0, 2, 2]]
+
+
+def test_state_changes_counts_the_cases_of_each_change_only_with_noise():
+    # Level 0 is without noise, so it is not there. With 0.5, 2 cases go from "no refutada" to
+    # "depende" and 1 from "depende" to "refutada" (in the order of the states). The 4th did not change.
+    result = state_changes(states_by_hand())
+    assert list(result.columns) == ["conjunto", "nivel", "estado_sin_ruido", "estado", "casos"]
     assert result.values.tolist() == [
-        ["calle", 0.0, 2, 1, 0, 0],
-        ["calle", 0.5, 0, 1, 2, 2],
+        ["calle", 0.5, "no refutada", "depende del modelo", 2],
+        ["calle", 0.5, "depende del modelo", "refutada", 1],
     ]
 
 
 def test_save_noise_summary_writes_the_csv_files(tmp_path):
     tables = save_noise_summary(noise_of_one_case(), tuned_matrix(), tmp_path)
-    assert list(tables) == ["ruido-perdida", "ruido-estado-por-caso", "ruido-reparto-casos"]
+    assert list(tables) == [
+        "ruido-perdida",
+        "ruido-estado-por-caso",
+        "ruido-reparto-casos",
+        "ruido-cambios",
+    ]
     assert len(pd.read_csv(tmp_path / "ruido-estado-por-caso.csv")) == 3
     assert len(pd.read_csv(tmp_path / "ruido-perdida.csv")) == 8  # 4 models x 2 levels
     assert (
         len(pd.read_csv(tmp_path / "ruido-reparto-casos.csv")) == 3
     )  # without noise and 2 levels
+    assert len(pd.read_csv(tmp_path / "ruido-cambios.csv")) == 2  # the 2 levels with noise

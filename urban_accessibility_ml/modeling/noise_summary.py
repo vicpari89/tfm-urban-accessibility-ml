@@ -78,11 +78,19 @@ def _with_the_state_without_noise(states: pd.DataFrame) -> pd.DataFrame:
 
 
 def state_distribution(states: pd.DataFrame) -> pd.DataFrame:
-    """Per feature set and level: cases in each state, and how many changed from the one without noise."""
+    """Per feature set and level: cases in each state."""
     counts = states.groupby(["conjunto", "nivel", "estado"]).size().unstack("estado")
     counts = counts.reindex(columns=STATES).fillna(0).astype(int)
-    counts["cambian"] = states.groupby(["conjunto", "nivel"])["cambia"].sum()
     return counts.rename_axis(columns=None).reset_index()
+
+
+def state_changes(states: pd.DataFrame) -> pd.DataFrame:
+    """Per feature set and level with noise: cases that go from a state without noise to another."""
+    order = pd.CategoricalDtype(STATES, ordered=True)
+    changed = states[states["cambia"]].astype({"estado_sin_ruido": order, "estado": order})
+    keys = ["conjunto", "nivel", "estado_sin_ruido", "estado"]
+    table = changed.groupby(keys, observed=True).size().rename("casos").reset_index()
+    return table.astype({"estado_sin_ruido": str, "estado": str})
 
 
 def save_noise_summary(
@@ -94,6 +102,7 @@ def save_noise_summary(
         "ruido-perdida": loss_by_level(noise),
         "ruido-estado-por-caso": states,
         "ruido-reparto-casos": state_distribution(states),
+        "ruido-cambios": state_changes(states),
     }
     for name, table in tables.items():
         table.to_csv(Path(folder) / f"{name}.csv", index=False)
