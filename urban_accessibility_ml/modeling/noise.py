@@ -6,17 +6,23 @@ Docs:
     - Seeds: https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.default_rng
 """
 
+from itertools import product
+
 import numpy as np
 import pandas as pd
 
-from urban_accessibility_ml.config import SEED
+from urban_accessibility_ml.config import PROFILES, SEED
+from urban_accessibility_ml.hypotheses.refutation import MODELS, STRATEGIES
 from urban_accessibility_ml.modeling.evaluate import macro_f1
-from urban_accessibility_ml.modeling.train import train_model
-from urban_accessibility_ml.preprocessing.split import Split
+from urban_accessibility_ml.modeling.train import params_for, train_model
+from urban_accessibility_ml.preprocessing.features import get_xy
+from urban_accessibility_ml.preprocessing.split import ID_COL, Split, build_all_splits
 
 LEVELS = [0.1, 0.25, 0.5]  # fractions of the std of each dimension in the train set
 N_REPEATS = 10
+NOISY_FEATURE_SETS = ["cartografico_aereo", "calle"]  # the ones obtained from images or maps
 SCORE_MIN, SCORE_MAX = 0.0, 1.0  # the scores of the dataset are scaled to 0-1
+CASE = ["estrategia", "conjunto", "perfil", "modelo", "nivel"]
 FOLD_COLUMNS = [
     "estrategia",
     "nombre",
@@ -81,3 +87,52 @@ def _noisy_f1(
     noisy = [perturb(X_test, std, level, noise_rng(*seed, r)) for r in range(n_repeats)]
     predictions = np.split(model.predict(pd.concat(noisy)), n_repeats)
     return [macro_f1(y_test, p) for p in predictions]
+
+
+def run_noise(
+    df: pd.DataFrame,
+    hyperparameters: dict,
+    feature_sets: list[str] = NOISY_FEATURE_SETS,
+    model_names: list[str] = MODELS,
+    strategies: list[str] = STRATEGIES,
+    profiles: list[str] = PROFILES,
+    levels: list[float] = LEVELS,
+    n_repeats: int = N_REPEATS,
+) -> pd.DataFrame:
+    """
+    Run noise_by_fold on every fold of every combination.
+
+    :param hyperparameters: {tuning_key: params} (best_params.json).
+    :return: one row per fold, level and repetition, with conjunto, perfil and modelo first.
+    :raises KeyError: if a fold has no tuned hyperparameters.
+    """
+    indexed = df.set_index(ID_COL, drop=False)
+    splits = [(i, s) for i, s in enumerate(build_all_splits(indexed)) if s.strategy in strategies]
+    parts = []
+    for feature_set, profile in product(feature_sets, profiles):
+        X, y = get_xy(indexed, feature_set, profile)
+        for model_name, (partition, split) in product(model_names, splits):
+            params = params_for(hyperparameters, split, feature_set, model_name)
+            fold = noise_by_fold(X, y, split, partition, params, model_name, levels, n_repeats)
+            parts.append(fold.assign(conjunto=feature_set, perfil=profile, modelo=model_name))
+    table = pd.concat(parts, ignore_index=True)
+    return table[["conjunto", "perfil", "modelo", *FOLD_COLUMNS]]
+
+
+def summarize_noise(table: pd.DataFrame) -> pd.DataFrame:
+    """
+    Per case, model and level: F1 without noise, F1 with noise (mean and std of the repetitions)
+    and the relative loss in %. The F1 of a case is the mean of its folds.
+    """
+    per_repeat = table.groupby([*CASE, "repeticion"])[["f1_sin_ruido", "f1_con_ruido"]].mean()
+    summary = (
+        per_repeat.reset_index()
+        .groupby(CASE)
+        .agg(
+            f1_sin_ruido=("f1_sin_ruido", "mean"),
+            f1_con_ruido_media=("f1_con_ruido", "mean"),
+            f1_con_ruido_desv=("f1_con_ruido", "std"),
+        )
+    )
+    summary["perdida_pct"] = (1 - summary["f1_con_ruido_media"] / summary["f1_sin_ruido"]) * 100
+    return summary.reset_index()

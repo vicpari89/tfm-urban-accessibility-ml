@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from urban_accessibility_ml.modeling.noise import FOLD_COLUMNS, noise_by_fold, noise_rng, perturb
+from urban_accessibility_ml.modeling.noise import (
+    FOLD_COLUMNS,
+    noise_by_fold,
+    noise_rng,
+    perturb,
+    run_noise,
+    summarize_noise,
+)
 from urban_accessibility_ml.preprocessing.features import get_xy
 from urban_accessibility_ml.preprocessing.split import build_all_splits
 
@@ -75,3 +82,36 @@ def test_noise_by_fold_is_reproducible(city_df):
     first = noise_by_fold(X, y, split, partition, None, "logistic_regression", [0.5], 2)
     second = noise_by_fold(X, y, split, partition, None, "logistic_regression", [0.5], 2)
     pd.testing.assert_frame_equal(first, second)
+
+
+def test_run_noise_runs_every_fold_of_the_strategy(city_df):
+    table = run_noise(
+        city_df,
+        None,
+        ["cartografico_aereo"],
+        ["logistic_regression"],
+        ["mixed"],
+        ["funcional"],
+        [0.5],
+        2,
+    )
+    assert list(table.columns) == ["conjunto", "perfil", "modelo", *FOLD_COLUMNS]
+    assert len(table) == 5 * 1 * 2  # 5 folds, 1 level, 2 repetitions
+    assert set(table["estrategia"]) == {"mixed"}
+
+
+def test_summarize_noise_by_hand():
+    # Two folds. Without noise 0.8 and 0.6 (mean 0.7). With noise, repetition 0: 0.6 and 0.4
+    # (mean 0.5), repetition 1: 0.4 and 0.2 (mean 0.3). Mean 0.4, std of 0.5 and 0.3 = 0.1414,
+    # and the loss is (1 - 0.4 / 0.7) * 100 = 42.857 %.
+    rows = [
+        ["mixed", "both", 0, 0.5, 0, 0.8, 0.6], ["mixed", "both", 1, 0.5, 0, 0.6, 0.4],
+        ["mixed", "both", 0, 0.5, 1, 0.8, 0.4], ["mixed", "both", 1, 0.5, 1, 0.6, 0.2],
+    ]  # fmt: skip
+    table = pd.DataFrame(rows, columns=FOLD_COLUMNS)
+    table = table.assign(conjunto="calle", perfil="global", modelo="lightgbm")
+    row = summarize_noise(table).iloc[0]
+    assert row["f1_sin_ruido"] == pytest.approx(0.7)
+    assert row["f1_con_ruido_media"] == pytest.approx(0.4)
+    assert row["f1_con_ruido_desv"] == pytest.approx(0.1414, abs=1e-4)
+    assert row["perdida_pct"] == pytest.approx(42.857, abs=1e-3)
