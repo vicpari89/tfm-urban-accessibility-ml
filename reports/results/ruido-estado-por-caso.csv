@@ -1,0 +1,97 @@
+conjunto,nivel,estrategia,perfil,modelos_por_debajo,estado,estado_sin_ruido,cambia
+calle,0.0,cross_city,cognitiva,1,depende del modelo,depende del modelo,False
+calle,0.0,cross_city,funcional,0,no refutada,no refutada,False
+calle,0.0,cross_city,global,1,depende del modelo,depende del modelo,False
+calle,0.0,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+calle,0.0,mixed,cognitiva,0,no refutada,no refutada,False
+calle,0.0,mixed,funcional,1,depende del modelo,depende del modelo,False
+calle,0.0,mixed,global,0,no refutada,no refutada,False
+calle,0.0,mixed,sensorial,0,no refutada,no refutada,False
+calle,0.0,within_city,cognitiva,0,no refutada,no refutada,False
+calle,0.0,within_city,funcional,0,no refutada,no refutada,False
+calle,0.0,within_city,global,0,no refutada,no refutada,False
+calle,0.0,within_city,sensorial,0,no refutada,no refutada,False
+calle,0.1,cross_city,cognitiva,1,depende del modelo,depende del modelo,False
+calle,0.1,cross_city,funcional,0,no refutada,no refutada,False
+calle,0.1,cross_city,global,1,depende del modelo,depende del modelo,False
+calle,0.1,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+calle,0.1,mixed,cognitiva,1,depende del modelo,no refutada,True
+calle,0.1,mixed,funcional,1,depende del modelo,depende del modelo,False
+calle,0.1,mixed,global,1,depende del modelo,no refutada,True
+calle,0.1,mixed,sensorial,2,depende del modelo,no refutada,True
+calle,0.1,within_city,cognitiva,1,depende del modelo,no refutada,True
+calle,0.1,within_city,funcional,1,depende del modelo,no refutada,True
+calle,0.1,within_city,global,1,depende del modelo,no refutada,True
+calle,0.1,within_city,sensorial,1,depende del modelo,no refutada,True
+calle,0.25,cross_city,cognitiva,3,depende del modelo,depende del modelo,False
+calle,0.25,cross_city,funcional,0,no refutada,no refutada,False
+calle,0.25,cross_city,global,2,depende del modelo,depende del modelo,False
+calle,0.25,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+calle,0.25,mixed,cognitiva,2,depende del modelo,no refutada,True
+calle,0.25,mixed,funcional,4,refutada,depende del modelo,True
+calle,0.25,mixed,global,4,refutada,no refutada,True
+calle,0.25,mixed,sensorial,4,refutada,no refutada,True
+calle,0.25,within_city,cognitiva,2,depende del modelo,no refutada,True
+calle,0.25,within_city,funcional,3,depende del modelo,no refutada,True
+calle,0.25,within_city,global,2,depende del modelo,no refutada,True
+calle,0.25,within_city,sensorial,4,refutada,no refutada,True
+calle,0.5,cross_city,cognitiva,2,depende del modelo,depende del modelo,False
+calle,0.5,cross_city,funcional,1,depende del modelo,no refutada,True
+calle,0.5,cross_city,global,2,depende del modelo,depende del modelo,False
+calle,0.5,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+calle,0.5,mixed,cognitiva,4,refutada,no refutada,True
+calle,0.5,mixed,funcional,4,refutada,depende del modelo,True
+calle,0.5,mixed,global,4,refutada,no refutada,True
+calle,0.5,mixed,sensorial,4,refutada,no refutada,True
+calle,0.5,within_city,cognitiva,2,depende del modelo,no refutada,True
+calle,0.5,within_city,funcional,4,refutada,no refutada,True
+calle,0.5,within_city,global,4,refutada,no refutada,True
+calle,0.5,within_city,sensorial,4,refutada,no refutada,True
+cartografico_aereo,0.0,cross_city,cognitiva,0,no refutada,no refutada,False
+cartografico_aereo,0.0,cross_city,funcional,2,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,cross_city,global,0,no refutada,no refutada,False
+cartografico_aereo,0.0,cross_city,sensorial,2,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,mixed,cognitiva,4,refutada,refutada,False
+cartografico_aereo,0.0,mixed,funcional,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,mixed,global,2,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,mixed,sensorial,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,within_city,cognitiva,0,no refutada,no refutada,False
+cartografico_aereo,0.0,within_city,funcional,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,within_city,global,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.0,within_city,sensorial,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.1,cross_city,cognitiva,0,no refutada,no refutada,False
+cartografico_aereo,0.1,cross_city,funcional,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.1,cross_city,global,0,no refutada,no refutada,False
+cartografico_aereo,0.1,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.1,mixed,cognitiva,4,refutada,refutada,False
+cartografico_aereo,0.1,mixed,funcional,4,refutada,depende del modelo,True
+cartografico_aereo,0.1,mixed,global,3,depende del modelo,depende del modelo,False
+cartografico_aereo,0.1,mixed,sensorial,4,refutada,depende del modelo,True
+cartografico_aereo,0.1,within_city,cognitiva,2,depende del modelo,no refutada,True
+cartografico_aereo,0.1,within_city,funcional,3,depende del modelo,depende del modelo,False
+cartografico_aereo,0.1,within_city,global,4,refutada,depende del modelo,True
+cartografico_aereo,0.1,within_city,sensorial,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,cross_city,cognitiva,1,depende del modelo,no refutada,True
+cartografico_aereo,0.25,cross_city,funcional,2,depende del modelo,depende del modelo,False
+cartografico_aereo,0.25,cross_city,global,0,no refutada,no refutada,False
+cartografico_aereo,0.25,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.25,mixed,cognitiva,4,refutada,refutada,False
+cartografico_aereo,0.25,mixed,funcional,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,mixed,global,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,mixed,sensorial,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,within_city,cognitiva,3,depende del modelo,no refutada,True
+cartografico_aereo,0.25,within_city,funcional,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,within_city,global,4,refutada,depende del modelo,True
+cartografico_aereo,0.25,within_city,sensorial,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,cross_city,cognitiva,2,depende del modelo,no refutada,True
+cartografico_aereo,0.5,cross_city,funcional,3,depende del modelo,depende del modelo,False
+cartografico_aereo,0.5,cross_city,global,1,depende del modelo,no refutada,True
+cartografico_aereo,0.5,cross_city,sensorial,1,depende del modelo,depende del modelo,False
+cartografico_aereo,0.5,mixed,cognitiva,4,refutada,refutada,False
+cartografico_aereo,0.5,mixed,funcional,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,mixed,global,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,mixed,sensorial,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,within_city,cognitiva,4,refutada,no refutada,True
+cartografico_aereo,0.5,within_city,funcional,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,within_city,global,4,refutada,depende del modelo,True
+cartografico_aereo,0.5,within_city,sensorial,4,refutada,depende del modelo,True

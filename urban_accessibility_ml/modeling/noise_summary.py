@@ -9,19 +9,19 @@ from loguru import logger
 import pandas as pd
 
 from urban_accessibility_ml.config import REPORTS_DIR
+from urban_accessibility_ml.hypotheses.refutation import models_below, verdicts
+from urban_accessibility_ml.modeling.evaluate import summarize_folds
+from urban_accessibility_ml.modeling.experiments_run import TUNED_FILE
 from urban_accessibility_ml.modeling.noise_run import NOISE_FILE
 
 RESULTS = REPORTS_DIR / "results"
 GROUP = ["estrategia", "conjunto", "modelo", "nivel"]  # the profiles of each group are averaged
+NO_NOISE = 0.0  # level of the rows without noise
+KEYS = ["strategy", "feature_set", "profile", "model"]
 
 
 def loss_by_level(noise: pd.DataFrame) -> pd.DataFrame:
-    """
-    Relative loss in % per strategy, feature set, model and level, over the profiles (the cases).
-
-    :param noise: ruido.csv, one row per case, model and level.
-    :return: mean, minimum and maximum loss, and how many cases gain F1 (negative loss) out of all.
-    """
+    """Loss in % per strategy, feature set, model and level: mean, min and max over the profiles."""
     groups = noise.assign(ganancia=noise["perdida_pct"] < 0).groupby(GROUP)
     summary = groups.agg(
         perdida_media_pct=("perdida_pct", "mean"),
@@ -33,14 +33,63 @@ def loss_by_level(noise: pd.DataFrame) -> pd.DataFrame:
     return summary.reset_index()
 
 
-def save_noise_summary(noise: pd.DataFrame, folder: Path = RESULTS) -> dict[str, pd.DataFrame]:
+def noise_states(noise: pd.DataFrame, tuned: pd.DataFrame) -> pd.DataFrame:
+    """State of each case with the criterion of 80 % of "completo" of H1, H2 and H5, per level."""
+    completo = summarize_folds(tuned[tuned["feature_set"] == "completo"], KEYS)
+    parts = [
+        _states_of_set(noise, completo, feature_set, level)
+        for feature_set in noise["conjunto"].unique()
+        for level in [NO_NOISE, *sorted(noise["nivel"].unique())]
+    ]
+    states = pd.concat(parts, ignore_index=True)
+    return _with_the_state_without_noise(states)
+
+
+def _states_of_set(
+    noise: pd.DataFrame, completo: pd.DataFrame, feature_set: str, level: float
+) -> pd.DataFrame:
+    rows = noise[noise["conjunto"] == feature_set]
+    if level == NO_NOISE:  # f1_sin_ruido is the same in every level, so any of them does
+        rows, f1_column = rows[rows["nivel"] == rows["nivel"].min()], "f1_sin_ruido"
+    else:
+        rows, f1_column = rows[rows["nivel"] == level], "f1_con_ruido_media"
+    subset = pd.DataFrame(
+        {
+            "strategy": rows["estrategia"],
+            "feature_set": rows["conjunto"],
+            "profile": rows["perfil"],
+            "model": rows["modelo"],
+            "f1_macro_mean": rows[f1_column],
+        }
+    )
+    flags = models_below(pd.concat([completo, subset], ignore_index=True), feature_set)
+    table = pd.DataFrame({"modelos_por_debajo": flags.sum(axis=1), "estado": verdicts(flags)})
+    table = table.reset_index().rename(columns={"strategy": "estrategia", "profile": "perfil"})
+    return table.assign(conjunto=feature_set, nivel=level)
+
+
+def _with_the_state_without_noise(states: pd.DataFrame) -> pd.DataFrame:
+    case = ["conjunto", "estrategia", "perfil"]
+    without = states[states["nivel"] == NO_NOISE][[*case, "estado"]]
+    states = states.merge(without.rename(columns={"estado": "estado_sin_ruido"}), on=case)
+    states["cambia"] = states["estado"] != states["estado_sin_ruido"]
+    columns = ["conjunto", "nivel", "estrategia", "perfil", "modelos_por_debajo", "estado"]
+    return states[[*columns, "estado_sin_ruido", "cambia"]]
+
+
+def save_noise_summary(
+    noise: pd.DataFrame, tuned: pd.DataFrame, folder: Path = RESULTS
+) -> dict[str, pd.DataFrame]:
     """Compute the tables of the summary and write them in reports/results/ (ruido-*.csv)."""
-    tables = {"ruido-perdida": loss_by_level(noise)}
+    tables = {
+        "ruido-perdida": loss_by_level(noise),
+        "ruido-estado-por-caso": noise_states(noise, tuned),
+    }
     for name, table in tables.items():
         table.to_csv(Path(folder) / f"{name}.csv", index=False)
     return tables
 
 
 if __name__ == "__main__":
-    save_noise_summary(pd.read_csv(NOISE_FILE))
+    save_noise_summary(pd.read_csv(NOISE_FILE), pd.read_csv(TUNED_FILE))
     logger.info(f"Saved the summary of the noise in {RESULTS}")
