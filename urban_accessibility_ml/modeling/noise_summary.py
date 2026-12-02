@@ -9,7 +9,7 @@ from loguru import logger
 import pandas as pd
 
 from urban_accessibility_ml.config import REPORTS_DIR
-from urban_accessibility_ml.hypotheses.refutation import models_below, verdicts
+from urban_accessibility_ml.hypotheses.refutation import STATES, models_below, verdicts
 from urban_accessibility_ml.modeling.evaluate import summarize_folds
 from urban_accessibility_ml.modeling.experiments_run import TUNED_FILE
 from urban_accessibility_ml.modeling.noise_run import NOISE_FILE
@@ -77,13 +77,23 @@ def _with_the_state_without_noise(states: pd.DataFrame) -> pd.DataFrame:
     return states[[*columns, "estado_sin_ruido", "cambia"]]
 
 
+def state_distribution(states: pd.DataFrame) -> pd.DataFrame:
+    """Per feature set and level: cases in each state, and how many changed from the one without noise."""
+    counts = states.groupby(["conjunto", "nivel", "estado"]).size().unstack("estado")
+    counts = counts.reindex(columns=STATES).fillna(0).astype(int)
+    counts["cambian"] = states.groupby(["conjunto", "nivel"])["cambia"].sum()
+    return counts.rename_axis(columns=None).reset_index()
+
+
 def save_noise_summary(
     noise: pd.DataFrame, tuned: pd.DataFrame, folder: Path = RESULTS
 ) -> dict[str, pd.DataFrame]:
     """Compute the tables of the summary and write them in reports/results/ (ruido-*.csv)."""
+    states = noise_states(noise, tuned)
     tables = {
         "ruido-perdida": loss_by_level(noise),
-        "ruido-estado-por-caso": noise_states(noise, tuned),
+        "ruido-estado-por-caso": states,
+        "ruido-reparto-casos": state_distribution(states),
     }
     for name, table in tables.items():
         table.to_csv(Path(folder) / f"{name}.csv", index=False)
