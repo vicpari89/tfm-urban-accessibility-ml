@@ -132,7 +132,7 @@ def test_noise_loss_figure_has_a_panel_per_feature_set_and_strategy_with_the_lab
     assert len(fig.axes) == 6  # 2 feature sets x 3 strategies
     top = [ax.get_title() for ax in fig.axes[:3]]
     assert top == ["dentro de la ciudad", "mezclada", "entre ciudades"]
-    assert fig.axes[0].get_ylabel() == "cartográfico y aéreo\npérdida de F1 (%)"
+    assert fig.axes[0].get_ylabel() == "cartográfico y aéreo\npérdida de F1 macro (%)"
     assert [t.get_text() for t in fig.axes[3].get_xticklabels()] == ["0,1", "0,25", "0,5"]
     assert fig._suptitle is None  # no title inside the figure
     plt.close(fig)
