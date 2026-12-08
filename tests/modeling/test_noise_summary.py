@@ -91,6 +91,16 @@ def test_noise_states_of_a_case_without_noise_and_with_each_level():
     ]
 
 
+def test_noise_states_says_which_models_are_below_80_percent():
+    result = noise_states(noise_of_one_case(), tuned_matrix())
+    assert list(result.columns[-len(MODELS) :]) == MODELS
+    assert result[MODELS].values.tolist() == [
+        [False] * len(MODELS),  # without noise
+        [False] * (len(MODELS) - 1) + [True],  # 0.25: only the last model
+        [True] * len(MODELS),  # 0.5: all of them
+    ]
+
+
 def test_noise_states_has_the_columns_of_the_case():
     result = noise_states(noise_of_one_case(), tuned_matrix())
     assert result[["conjunto", "estrategia", "perfil"]].drop_duplicates().values.tolist() == [
