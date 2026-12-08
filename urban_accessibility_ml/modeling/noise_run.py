@@ -1,8 +1,10 @@
 """Add noise to the test of the feature sets from images or maps with the tuned models.
 
 Writes reports/results/ruido.csv. Without options it runs the whole grid (several minutes).
+With --level and --output it can run other levels into another CSV, without touching ruido.csv.
 
 make noise
+make noise-nivel-minimo
 """
 
 from pathlib import Path
@@ -27,12 +29,12 @@ def run_noise_grid(
     best_params_path: Path = BEST_PARAMS_FILE,
     path: Path = NOISE_FILE,
     overwrite: bool = False,
-    **grid: list[str],
+    **grid: list,
 ) -> None:
     """
     Run the noise (run_noise) and write its summary (summarize_noise) as a CSV.
 
-    :param grid: feature_sets, model_names, strategies or profiles to run, instead of all of them.
+    :param grid: feature_sets, model_names, strategies, profiles or levels to run, instead of all.
     :raises FileExistsError: if the CSV exists and overwrite is False.
     :raises FileNotFoundError: if best_params_path does not exist.
     """
@@ -53,11 +55,16 @@ def main(
         list[str] | None, typer.Option(help="Strategies to run (repeat it).")
     ] = None,
     profile: Annotated[list[str] | None, typer.Option(help="Profiles to run (repeat it).")] = None,
-    overwrite: Annotated[bool, typer.Option(help="Write over ruido.csv if it exists.")] = False,
+    level: Annotated[
+        list[float] | None, typer.Option(help="Noise levels in std to run (repeat it).")
+    ] = None,
+    output: Annotated[Path | None, typer.Option(help="CSV to write instead of ruido.csv.")] = None,
+    overwrite: Annotated[bool, typer.Option(help="Write over the CSV if it exists.")] = False,
 ) -> None:
-    """Run the noise with the tuned hyperparameters and write ruido.csv."""
+    """Run the noise with the tuned hyperparameters and write ruido.csv (or --output)."""
     names = {
-        "feature_sets": feature_set, "model_names": model, "strategies": strategy, "profiles": profile
+        "feature_sets": feature_set, "model_names": model, "strategies": strategy, "profiles": profile,
+        "levels": level, "path": output,
     }  # fmt: skip
     try:
         run_noise_grid(

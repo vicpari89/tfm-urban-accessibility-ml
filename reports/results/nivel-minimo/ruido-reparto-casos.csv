@@ -1,0 +1,7 @@
+conjunto,nivel,no refutada,depende del modelo,refutada
+calle,0.0,8,4,0
+calle,0.001,3,9,0
+calle,0.1,1,11,0
+cartografico_aereo,0.0,3,8,1
+cartografico_aereo,0.001,2,9,1
+cartografico_aereo,0.1,2,5,5

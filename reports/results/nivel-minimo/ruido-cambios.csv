@@ -1,0 +1,6 @@
+conjunto,nivel,estado_sin_ruido,estado,casos
+calle,0.001,no refutada,depende del modelo,5
+calle,0.1,no refutada,depende del modelo,7
+cartografico_aereo,0.001,no refutada,depende del modelo,1
+cartografico_aereo,0.1,no refutada,depende del modelo,1
+cartografico_aereo,0.1,depende del modelo,refutada,4
