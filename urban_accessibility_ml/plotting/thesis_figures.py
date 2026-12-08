@@ -628,7 +628,7 @@ def _draw_ratios_of_direction(ax, data: pd.DataFrame) -> None:
         color="black",
         linestyle="--",
         linewidth=1,
-        label=f"{LIMIT} de la F1 dentro de la ciudad",
+        label=f"{LIMIT} de la F1 macro dentro de la ciudad",
     )
     ax.set_xticks(x, [PROFILE_LABELS[p] for p in PROFILES])
     ax.set_ylim(0, 1.3)
@@ -646,7 +646,7 @@ def figure_h4(ratios: pd.DataFrame, matrix: str = "tuned") -> None:
     for ax, direction in zip(axes, directions):
         _draw_ratios_of_direction(ax, data[data["direccion"] == direction])
         ax.set_title(_direction_title(direction))
-    axes[0].set_ylabel("F1 entre ciudades / F1 dentro\nde la ciudad de destino")
+    axes[0].set_ylabel("F1 macro entre ciudades /\nF1 macro dentro de la\nciudad de destino")
     handles, names = axes[0].get_legend_handles_labels()
     handles, names = handles[1:] + handles[:1], names[1:] + names[:1]  # the line goes last
     fig.legend(
@@ -755,7 +755,7 @@ def noise_loss_figure(loss: pd.DataFrame):
         axes[i, j].axhline(0, color="black", linewidth=0.8)
         axes[i, j].set_title(STRATEGY_LABELS[strategy] if i == 0 else "")
     for i, feature_set in enumerate(sets):
-        axes[i, 0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 (%)")
+        axes[i, 0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 macro (%)")
     levels = sorted(loss["nivel"].unique())
     axes[-1, 0].set_xticks(levels, [str(level).replace(".", ",") for level in levels])
     axes[-1, 1].set_xlabel("Nivel de ruido (desviaciones típicas)")
@@ -809,7 +809,7 @@ def noise_loss_set_figure(loss: pd.DataFrame, feature_set: str, ylim: tuple[floa
         ax.axhline(0, color="black", linewidth=0.8)
         ax.set_title(STRATEGY_LABELS[strategy])
     axes[0].set_ylim(ylim)
-    axes[0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 (%)")
+    axes[0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 macro (%)")
     levels = sorted(loss["nivel"].unique())
     axes[0].set_xticks(levels, [str(level).replace(".", ",") for level in levels])
     axes[1].set_xlabel("Nivel de ruido (desviaciones típicas)")
