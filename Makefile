@@ -107,6 +107,11 @@ shap: requirements
 noise: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run
 
+## Repeat the noise with the level 0.001 (and 0.1) into reports/results/ruido-nivel-minimo.csv, without touching ruido.csv
+.PHONY: noise-nivel-minimo
+noise-nivel-minimo: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run --level 0.1 --level 0.001 --output reports/results/ruido-nivel-minimo.csv
+
 ## Build the documentation site in docs/site/ (runs the notebooks; EXECUTE=0 skips it)
 .PHONY: docs
 docs:

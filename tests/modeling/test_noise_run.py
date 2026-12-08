@@ -48,6 +48,11 @@ def test_runs_everything_by_default_and_passes_the_grid_when_given(
     assert fake_run_noise == [{}, {"strategies": ["mixed"]}]
 
 
+def test_passes_the_levels_to_run_noise(city_df, fake_run_noise, best_params_file, tmp_path):
+    run_noise_grid(city_df, best_params_file, tmp_path / "a.csv", levels=[0.1, 0.001])
+    assert fake_run_noise == [{"levels": [0.1, 0.001]}]
+
+
 def test_refuses_to_overwrite_and_does_not_run(
     city_df, fake_run_noise, best_params_file, tmp_path
 ):
@@ -108,6 +113,12 @@ class TestCommand:
                 "profiles": ["global"],
             }
         ]
+
+    def test_passes_the_levels_and_the_output_file(self, calls, tmp_path):
+        output = tmp_path / "minimo.csv"
+        args = ["--level", "0.1", "--level", "0.001", "--output", str(output)]
+        assert CliRunner().invoke(app, args).exit_code == 0
+        assert calls == [{"overwrite": False, "levels": [0.1, 0.001], "path": output}]
 
     def test_without_options_it_passes_no_grid(self, calls):
         assert CliRunner().invoke(app, []).exit_code == 0
