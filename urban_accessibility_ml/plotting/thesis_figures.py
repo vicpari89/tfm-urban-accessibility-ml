@@ -7,7 +7,7 @@ python -m urban_accessibility_ml.plotting.thesis_figures
 import functools
 from itertools import product
 
-from matplotlib.colors import BoundaryNorm
+from matplotlib.colors import BoundaryNorm, to_rgb
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -103,6 +103,32 @@ MODEL_FILES = {
     "xgboost_balanced": "xgboost",
     "lightgbm": "lightgbm",
 }
+# One style per model in every figure: Okabe-Ito colours (colour-blind safe) and a second channel
+# that does not depend on the colour (marker and line style in the lines, hatch in the bars).
+MODEL_COLORS = {
+    "logistic_regression": "#0072B2",
+    "random_forest": "#009E73",
+    "xgboost_balanced": "#D55E00",
+    "lightgbm": "#CC79A7",
+}
+MODEL_MARKERS = {
+    "logistic_regression": "o",
+    "random_forest": "s",
+    "xgboost_balanced": "^",
+    "lightgbm": "D",
+}
+MODEL_LINESTYLES = {
+    "logistic_regression": "-",
+    "random_forest": "--",
+    "xgboost_balanced": "-.",
+    "lightgbm": ":",
+}
+MODEL_HATCHES = {
+    "logistic_regression": "",
+    "random_forest": "//",
+    "xgboost_balanced": "xx",
+    "lightgbm": "..",
+}
 LIMIT = f"{CLEARLY_INFERIOR_RATIO * 100:.0f} %"  # "80 %"
 PROFILE_COLORS = dict(zip(PROFILES, SERIES))
 SUBSETS = [f for f in FEATURE_SETS if f != "completo"]
@@ -114,6 +140,13 @@ SHORT_SET_LABELS = {
 }
 STRATEGY_COLORS = dict(zip(STRATEGIES, SERIES))
 MARKERS = dict(zip(PROFILES, ["o", "s", "^", "D"]))
+
+
+def text_on(face) -> str:
+    """Black or white, whichever has more contrast (WCAG) with the colour of the background."""
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in to_rgb(face))
+    luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return "white" if 1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05 else "black"
 
 
 def body_figure(func):
@@ -171,7 +204,8 @@ def figure_bars(summaries: dict[int, pd.DataFrame]) -> None:
     for ax, hypothesis in zip(axes, HYPOTHESES):
         counts = verdict_counts(summaries, hypothesis)
         bottom = np.zeros(len(counts))
-        for state, color, text_color in zip(STATES, colors, ["black", "white", "white"]):
+        for state, color in zip(STATES, colors):
+            text_color = text_on(color)
             values = counts[state].to_numpy()
             ax.bar(range(len(counts)), values, bottom=bottom, color=color, label=state, width=0.7)
             for x, (v, b) in enumerate(zip(values, bottom)):
@@ -228,7 +262,7 @@ def figure_threshold_map(summaries: dict[int, pd.DataFrame], hypothesis: str) ->
                     ha="center",
                     va="center",
                     fontweight="bold",
-                    color="white" if value >= 2 else "black",
+                    color=text_on(image.cmap(image.norm(value))),
                 )
     labels = threshold_labels(feature_set)
     ax.set_yticks(range(len(THRESHOLDS)), [labels[t] for t in THRESHOLDS])
@@ -305,7 +339,7 @@ def figure_heatmap(summaries: dict[int, pd.DataFrame], model: str) -> None:
                 ha="center",
                 va="center",
                 fontsize=8,
-                color="white" if value >= 0.78 else "black",
+                color=text_on(image.cmap(image.norm(value))),
                 fontweight="bold" if heat.values[i, j] < CLEARLY_INFERIOR_RATIO else "normal",
             )
     ax.set_xticks(range(heat.shape[1]), [SHORT_SET_LABELS[fs] for _, fs in heat.columns])
@@ -490,7 +524,7 @@ def draw_case_map(ax, grid: pd.DataFrame, title: str, norm: BoundaryNorm):
                 ha="center",
                 va="center",
                 fontsize=8,
-                color="white" if value >= 2 else "black",
+                color=text_on(image.cmap(image.norm(value))),
                 fontweight="bold",
             )
     ax.set_xticks(range(grid.shape[1]), [PROFILE_LABELS[p] for p in grid.columns])
@@ -571,14 +605,22 @@ def _write_ratio_above_bar(ax, position: float, value: float) -> None:
     )
 
 
-def _draw_ratios_of_direction(ax, data: pd.DataFrame, colors: list) -> None:
+def _draw_ratios_of_direction(ax, data: pd.DataFrame) -> None:
     """Profiles on the x axis, one bar per model with its ratio, and the 80 % line."""
     width = 0.2
     x = np.arange(len(PROFILES))
     for i, model in enumerate(MODELS):
         values = data[data["modelo"] == model].set_index("perfil").loc[PROFILES, "cociente"]
         positions = x + (i - (len(MODELS) - 1) / 2) * width
-        ax.bar(positions, values, width, color=colors[i], label=MODEL_LABELS[model])
+        ax.bar(
+            positions,
+            values,
+            width,
+            color=MODEL_COLORS[model],
+            edgecolor="white",
+            hatch=MODEL_HATCHES[model],
+            label=MODEL_LABELS[model],
+        )
         for position, value in zip(positions, values):
             _write_ratio_above_bar(ax, position, value)
     ax.axhline(
@@ -600,10 +642,9 @@ def figure_h4(ratios: pd.DataFrame, matrix: str = "tuned") -> None:
     name, hyperparameters, suffix = H4_MATRICES[matrix]
     data = ratios[ratios["matriz"] == name]
     directions = data["direccion"].unique()
-    colors = sequential_colors(len(MODELS))
     fig, axes = plt.subplots(1, len(directions), figsize=(BODY_WIDTH, 3.6), sharey=True)
     for ax, direction in zip(axes, directions):
-        _draw_ratios_of_direction(ax, data[data["direccion"] == direction], colors)
+        _draw_ratios_of_direction(ax, data[data["direccion"] == direction])
         ax.set_title(_direction_title(direction))
     axes[0].set_ylabel("F1 entre ciudades / F1 dentro\nde la ciudad de destino")
     handles, names = axes[0].get_legend_handles_labels()
@@ -640,7 +681,7 @@ def h6_positions(ranking: pd.DataFrame, method: str) -> pd.DataFrame:
 
 def _draw_positions(ax, positions: pd.DataFrame) -> None:
     shades = np.concatenate([TOP_SHADES, REST_SHADES])[positions.to_numpy() - 1]
-    ax.imshow(shades, cmap=CMAP_SEC, vmin=0, vmax=1, aspect="auto")
+    image = ax.imshow(shades, cmap=CMAP_SEC, vmin=0, vmax=1, aspect="auto")
     for i, j in np.ndindex(positions.shape):
         position = positions.iloc[i, j]
         in_top = position <= TOP_K
@@ -650,7 +691,7 @@ def _draw_positions(ax, positions: pd.DataFrame) -> None:
             str(position),
             ha="center",
             va="center",
-            color="white" if in_top else "black",
+            color=text_on(image.cmap(image.norm(shades[i, j]))),
             fontweight="bold" if in_top else "normal",
         )
     ax.set_xticks(range(len(H6_PROFILES)), H6_PROFILES, rotation=35, ha="right")
@@ -699,16 +740,16 @@ def noise_loss_figure(loss: pd.DataFrame):
     fig, axes = plt.subplots(
         len(sets), len(STRATEGIES), figsize=(BODY_WIDTH, 4.4), sharex=True, sharey=True
     )
-    colors = sequential_colors(len(MODELS))
     for (i, feature_set), (j, strategy) in product(enumerate(sets), enumerate(STRATEGIES)):
         lines = noise_loss_lines(loss, feature_set, strategy)
-        for color, model in zip(colors, MODELS):
+        for model in MODELS:
             axes[i, j].plot(
                 lines.index,
                 lines[model],
-                marker="o",
-                markersize=3,
-                color=color,
+                marker=MODEL_MARKERS[model],
+                markersize=4,
+                linestyle=MODEL_LINESTYLES[model],
+                color=MODEL_COLORS[model],
                 label=MODEL_LABELS[model],
             )
         axes[i, j].axhline(0, color="black", linewidth=0.8)
@@ -739,6 +780,51 @@ def noise_loss_figure(loss: pd.DataFrame):
 def figure_noise_loss(loss: pd.DataFrame) -> None:
     """Loss of macro F1 by noise level, by model, feature set and strategy."""
     save(noise_loss_figure(loss), "ruido_perdida_f1")
+
+
+def noise_loss_ylim(loss: pd.DataFrame) -> tuple[float, float]:
+    """Limits of the y axis common to the feature sets: their lowest and highest loss, plus a margin."""
+    values = pd.concat(
+        [noise_loss_lines(loss, fs, st) for fs in NOISY_FEATURE_SETS for st in STRATEGIES]
+    )
+    margin = 0.08 * (values.to_numpy().max() - values.to_numpy().min())
+    return float(values.to_numpy().min() - margin), float(values.to_numpy().max() + margin)
+
+
+def noise_loss_set_figure(loss: pd.DataFrame, feature_set: str, ylim: tuple[float, float]):
+    """One row of panels (strategies) of one feature set, with a line per model and its own legend."""
+    fig, axes = plt.subplots(1, len(STRATEGIES), figsize=(BODY_WIDTH, 2.6), sharex=True, sharey=True)
+    for ax, strategy in zip(axes, STRATEGIES):
+        lines = noise_loss_lines(loss, feature_set, strategy)
+        for model in MODELS:
+            ax.plot(
+                lines.index,
+                lines[model],
+                marker=MODEL_MARKERS[model],
+                markersize=4,
+                linestyle=MODEL_LINESTYLES[model],
+                color=MODEL_COLORS[model],
+                label=MODEL_LABELS[model],
+            )
+        ax.axhline(0, color="black", linewidth=0.8)
+        ax.set_title(STRATEGY_LABELS[strategy])
+    axes[0].set_ylim(ylim)
+    axes[0].set_ylabel(f"{SET_LABELS[feature_set]}\npérdida de F1 (%)")
+    levels = sorted(loss["nivel"].unique())
+    axes[0].set_xticks(levels, [str(level).replace(".", ",") for level in levels])
+    axes[1].set_xlabel("Nivel de ruido (desviaciones típicas)")
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0))
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    return fig
+
+
+@body_figure
+def figure_noise_loss_by_set(loss: pd.DataFrame) -> None:
+    """The figure of the noise split in one file per feature set, with the same y axis."""
+    ylim = noise_loss_ylim(loss)
+    for feature_set in NOISY_FEATURE_SETS:
+        save(noise_loss_set_figure(loss, feature_set, ylim), f"ruido_perdida_f1_{feature_set}")
 
 
 # -- Dimensions of each set ------------------------------------------------------------------
@@ -790,6 +876,7 @@ def main() -> None:
     figure_h4(h4_ratios, "default")
     figure_h6_ranking(pd.read_csv(RESULTS / "h6-ranking.csv"))
     figure_noise_loss(pd.read_csv(RESULTS / "ruido-perdida.csv"))
+    figure_noise_loss_by_set(pd.read_csv(RESULTS / "ruido-perdida.csv"))
 
 
 if __name__ == "__main__":
