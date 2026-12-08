@@ -12,7 +12,7 @@ import pandas as pd
 import typer
 
 from urban_accessibility_ml.config import REPORTS_DIR
-from urban_accessibility_ml.hypotheses.refutation import STATES, models_below, verdicts
+from urban_accessibility_ml.hypotheses.refutation import MODELS, STATES, models_below, verdicts
 from urban_accessibility_ml.modeling.evaluate import summarize_folds
 from urban_accessibility_ml.modeling.experiments_run import TUNED_FILE
 from urban_accessibility_ml.modeling.noise_run import NOISE_FILE
@@ -67,7 +67,7 @@ def _states_of_set(
         }
     )
     flags = models_below(pd.concat([completo, subset], ignore_index=True), feature_set)
-    table = pd.DataFrame({"modelos_por_debajo": flags.sum(axis=1), "estado": verdicts(flags)})
+    table = flags.assign(modelos_por_debajo=flags.sum(axis=1), estado=verdicts(flags))
     table = table.reset_index().rename(columns={"strategy": "estrategia", "profile": "perfil"})
     return table.assign(conjunto=feature_set, nivel=level)
 
@@ -78,7 +78,7 @@ def _with_the_state_without_noise(states: pd.DataFrame) -> pd.DataFrame:
     states = states.merge(without.rename(columns={"estado": "estado_sin_ruido"}), on=case)
     states["cambia"] = states["estado"] != states["estado_sin_ruido"]
     columns = ["conjunto", "nivel", "estrategia", "perfil", "modelos_por_debajo", "estado"]
-    return states[[*columns, "estado_sin_ruido", "cambia"]]
+    return states[[*columns, "estado_sin_ruido", "cambia", *MODELS]]  # MODELS: True if below 80 %
 
 
 def state_distribution(states: pd.DataFrame) -> pd.DataFrame:
