@@ -112,6 +112,11 @@ noise: requirements
 noise-nivel-minimo: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run --level 0.1 --level 0.001 --output reports/results/ruido-nivel-minimo.csv
 
+## Summarize ruido-nivel-minimo.csv (states, changes, loss) into reports/results/nivel-minimo/, without touching the main ruido-*.csv
+.PHONY: noise-nivel-minimo-resumen
+noise-nivel-minimo-resumen: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_summary --noise-file reports/results/ruido-nivel-minimo.csv --folder reports/results/nivel-minimo
+
 ## Build the documentation site in docs/site/ (runs the notebooks; EXECUTE=0 skips it)
 .PHONY: docs
 docs:

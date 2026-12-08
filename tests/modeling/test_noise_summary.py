@@ -1,7 +1,14 @@
+import inspect
+
 import pandas as pd
+from typer.testing import CliRunner
 
 from urban_accessibility_ml.hypotheses.refutation import MODELS, STATES
+from urban_accessibility_ml.modeling import noise_summary
 from urban_accessibility_ml.modeling.noise_summary import (
+    NOISE_FILE,
+    RESULTS,
+    app,
     loss_by_level,
     noise_states,
     save_noise_summary,
@@ -138,3 +145,22 @@ def test_save_noise_summary_writes_the_csv_files(tmp_path):
         len(pd.read_csv(tmp_path / "ruido-reparto-casos.csv")) == 3
     )  # without noise and 2 levels
     assert len(pd.read_csv(tmp_path / "ruido-cambios.csv")) == 2  # the 2 levels with noise
+
+
+def test_save_noise_summary_creates_the_folder(tmp_path):
+    save_noise_summary(noise_of_one_case(), tuned_matrix(), tmp_path / "new" / "folder")
+    assert (tmp_path / "new" / "folder" / "ruido-perdida.csv").exists()
+
+
+def test_command_summarizes_the_given_file_into_the_given_folder(tmp_path, monkeypatch):
+    noise_of_one_case().to_csv(tmp_path / "noise.csv", index=False)
+    tuned_matrix().to_csv(tmp_path / "tuned.csv", index=False)
+    monkeypatch.setattr(noise_summary, "TUNED_FILE", tmp_path / "tuned.csv")
+    args = ["--noise-file", str(tmp_path / "noise.csv"), "--folder", str(tmp_path / "out")]
+    assert CliRunner().invoke(app, args).exit_code == 0
+    assert len(pd.read_csv(tmp_path / "out" / "ruido-perdida.csv")) == 8
+
+
+def test_command_defaults_are_the_main_noise_file_and_folder():
+    defaults = {k: v.default for k, v in inspect.signature(noise_summary.main).parameters.items()}
+    assert defaults == {"noise_file": NOISE_FILE, "folder": RESULTS}

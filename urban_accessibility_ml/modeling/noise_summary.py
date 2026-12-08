@@ -1,12 +1,15 @@
 """Summary of the sensitivity to noise (#11): loss by level and cases that change state.
 
 python -m urban_accessibility_ml.modeling.noise_summary
+make noise-nivel-minimo-resumen  (the summary of the level 0.001, in reports/results/nivel-minimo/)
 """
 
 from pathlib import Path
+from typing import Annotated
 
 from loguru import logger
 import pandas as pd
+import typer
 
 from urban_accessibility_ml.config import REPORTS_DIR
 from urban_accessibility_ml.hypotheses.refutation import STATES, models_below, verdicts
@@ -14,6 +17,7 @@ from urban_accessibility_ml.modeling.evaluate import summarize_folds
 from urban_accessibility_ml.modeling.experiments_run import TUNED_FILE
 from urban_accessibility_ml.modeling.noise_run import NOISE_FILE
 
+app = typer.Typer(help=__doc__)
 RESULTS = REPORTS_DIR / "results"
 GROUP = ["estrategia", "conjunto", "modelo", "nivel"]  # the profiles of each group are averaged
 NO_NOISE = 0.0  # level of the rows without noise
@@ -96,7 +100,8 @@ def state_changes(states: pd.DataFrame) -> pd.DataFrame:
 def save_noise_summary(
     noise: pd.DataFrame, tuned: pd.DataFrame, folder: Path = RESULTS
 ) -> dict[str, pd.DataFrame]:
-    """Compute the tables of the summary and write them in reports/results/ (ruido-*.csv)."""
+    """Compute the tables of the summary and write them in the folder (ruido-*.csv), creating it."""
+    Path(folder).mkdir(parents=True, exist_ok=True)
     states = noise_states(noise, tuned)
     tables = {
         "ruido-perdida": loss_by_level(noise),
@@ -109,6 +114,17 @@ def save_noise_summary(
     return tables
 
 
+@app.command()
+def main(
+    noise_file: Annotated[Path, typer.Option(help="CSV of the noise to summarize.")] = NOISE_FILE,
+    folder: Annotated[
+        Path, typer.Option(help="Folder where the ruido-*.csv are written.")
+    ] = RESULTS,
+) -> None:
+    """Summarize the noise CSV (ruido.csv by default) and write the ruido-*.csv in the folder."""
+    save_noise_summary(pd.read_csv(noise_file), pd.read_csv(TUNED_FILE), folder)
+    logger.info(f"Saved the summary of the noise in {folder}")
+
+
 if __name__ == "__main__":
-    save_noise_summary(pd.read_csv(NOISE_FILE), pd.read_csv(TUNED_FILE))
-    logger.info(f"Saved the summary of the noise in {RESULTS}")
+    app()
