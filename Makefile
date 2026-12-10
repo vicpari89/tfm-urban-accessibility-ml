@@ -74,13 +74,13 @@ unified: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.data.dataset --notebooks
 
 
-## Tune the hyperparameters in the 17 partitions and the feature sets (resumable) and write reports/results/best_params.json
+## Tune the hyperparameters in the 17 partitions, the feature sets and the sets of the sensitivity analysis (resumable) and write reports/results/best_params.json
 .PHONY: tune
 tune: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.tuning.tuning_run
 
 
-## Tune the tree models with another seed and with 100 candidates (about an hour) and run the matrix for each; results in reports/results/variants/
+## Tune the tree models with another seed and with 100 candidates (several hours) and run the matrix and the sensitivity for each; results in reports/results/variants/
 .PHONY: tune-variants
 tune-variants: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.tuning.tuning_variants
@@ -96,6 +96,26 @@ experiments: requirements
 .PHONY: sensitivity
 sensitivity: requirements
 	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.sensitivity_run
+
+## Compute the importances of H6 (permutation, Gini and SHAP) of the three profiles and write the h6-*.csv in reports/results/
+.PHONY: shap
+shap: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.explain.explain_run
+
+## Add noise to the test of the feature sets from images or maps and write reports/results/ruido.csv (several minutes)
+.PHONY: noise
+noise: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run
+
+## Repeat the noise with the level 0.001 (and 0.1) into reports/results/ruido-nivel-minimo.csv, without touching ruido.csv
+.PHONY: noise-nivel-minimo
+noise-nivel-minimo: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_run --level 0.1 --level 0.001 --output reports/results/ruido-nivel-minimo.csv
+
+## Summarize ruido-nivel-minimo.csv (states, changes, loss) into reports/results/nivel-minimo/, without touching the main ruido-*.csv
+.PHONY: noise-nivel-minimo-resumen
+noise-nivel-minimo-resumen: requirements
+	$(PYTHON_INTERPRETER) -m urban_accessibility_ml.modeling.noise_summary --noise-file reports/results/ruido-nivel-minimo.csv --folder reports/results/nivel-minimo
 
 ## Build the documentation site in docs/site/ (runs the notebooks; EXECUTE=0 skips it)
 .PHONY: docs

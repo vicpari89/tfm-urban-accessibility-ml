@@ -41,6 +41,7 @@ dependencies = [
     "ruff",
     "scikit-learn",
     "seaborn>=0.13.2",
+    "shap>=0.49.1",
     "tqdm",
     "typer",
     "xgboost",

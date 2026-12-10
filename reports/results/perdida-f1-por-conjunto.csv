@@ -1,0 +1,17 @@
+modelo,conjunto,matriz,f1_conjunto,f1_completo,mediana_cociente_casos_pct,n_casos,cociente_pct,perdida_pct,perdida_min_4_modelos_pct,perdida_min_arboles_descriptivo_pct,perdida_max_4_modelos_pct,perdida_max_arboles_descriptivo_pct
+regresión logística,cartográfico y aéreo,ajustada,0.704,0.946,75.1,12,74.5,25.5,13.2,13.2,25.5,15.1
+random forest,cartográfico y aéreo,ajustada,0.806,0.929,87.3,12,86.8,13.2,13.2,13.2,25.5,15.1
+XGBoost,cartográfico y aéreo,ajustada,0.764,0.9,85.0,12,84.9,15.1,13.2,13.2,25.5,15.1
+LightGBM,cartográfico y aéreo,ajustada,0.797,0.929,85.5,12,85.7,14.3,13.2,13.2,25.5,15.1
+regresión logística,calle y combinado,ajustada,0.796,0.946,83.7,12,84.2,15.8,9.8,9.8,15.8,10.6
+random forest,calle y combinado,ajustada,0.838,0.929,91.1,12,90.1,9.9,9.8,9.8,15.8,10.6
+XGBoost,calle y combinado,ajustada,0.812,0.9,90.6,12,90.2,9.8,9.8,9.8,15.8,10.6
+LightGBM,calle y combinado,ajustada,0.831,0.929,89.1,12,89.4,10.6,9.8,9.8,15.8,10.6
+regresión logística,cartográfico y aéreo,por defecto,0.685,0.831,82.7,12,82.4,17.6,12.5,12.5,17.6,14.2
+random forest,cartográfico y aéreo,por defecto,0.808,0.94,87.1,12,86.0,14.0,12.5,12.5,17.6,14.2
+XGBoost,cartográfico y aéreo,por defecto,0.791,0.903,88.6,12,87.5,12.5,12.5,12.5,17.6,14.2
+LightGBM,cartográfico y aéreo,por defecto,0.8,0.932,84.7,12,85.8,14.2,12.5,12.5,17.6,14.2
+regresión logística,calle y combinado,por defecto,0.734,0.831,88.7,12,88.4,11.6,9.7,9.7,11.6,10.6
+random forest,calle y combinado,por defecto,0.845,0.94,90.2,12,90.0,10.0,9.7,9.7,11.6,10.6
+XGBoost,calle y combinado,por defecto,0.816,0.903,91.3,12,90.3,9.7,9.7,9.7,11.6,10.6
+LightGBM,calle y combinado,por defecto,0.833,0.932,89.1,12,89.4,10.6,9.7,9.7,11.6,10.6
