@@ -29,3 +29,4 @@ nav:
       - "0.12 Matriz con hiperparámetros ajustados": notebooks/0.12-tuned-experiment-matrix.ipynb
       - "0.13 Variantes del ajuste": notebooks/0.13-tuning-variants.ipynb
       - "0.14 Sensibilidad al umbral": notebooks/0.14-threshold-sensitivity.ipynb
+      - "0.19 Pendiente de las calles de Albacete (OS2)": notebooks/0.19-os2-pendiente-albacete.ipynb
