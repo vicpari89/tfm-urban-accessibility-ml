@@ -26,8 +26,8 @@ def plot_slopes_3m(slope, streets_to_plot):
     cotas = [slope.elevation(street.geometry) for street in streets_to_plot.itertuples()]
     max_slope = max(slope.slope_by_window(cota, 3).max() for cota in cotas)
 
-    _, axes = plt.subplots(1, len(cotas), figsize=(5 * len(cotas), 3.5), sharex=True, sharey=True)
-    for ax, street, cota in zip(axes, streets_to_plot.itertuples(), cotas):
+    _, axes = plt.subplots(1, len(cotas), figsize=(5 * len(cotas), 3.5), sharex=True, sharey=True, squeeze=False)
+    for ax, street, cota in zip(axes[0], streets_to_plot.itertuples(), cotas):
         meets_rule = slope.check(cota)["cumple"].all()
         result = "cumple" if meets_rule else f"no cumple ({slope.failing_share(cota):.1f} % de la calle)"
         ax.plot(slope.slope_by_window(cota, 3), marker="")
@@ -38,7 +38,7 @@ def plot_slopes_3m(slope, streets_to_plot):
             f"{street.geometry.length:.0f} m de largo, {cota.max() - cota.min():.1f} m de desnivel"
         )
         ax.set_xlabel("distancia desde el inicio de la calle (m)")
-    axes[0].set_ylabel("pendiente cada 3 m (%)")
+    axes[0][0].set_ylabel("pendiente cada 3 m (%)")
 
 
 def plot_profiles(slope, streets_to_plot):
@@ -46,8 +46,8 @@ def plot_profiles(slope, streets_to_plot):
     cotas = [slope.elevation(street.geometry) for street in streets_to_plot.itertuples()]
     span = max(cota.max() - cota.min() for cota in cotas)  # same size of the elevation axis in all
 
-    _, axes = plt.subplots(1, len(cotas), figsize=(5 * len(cotas), 3.5), sharex=True)
-    for ax, street, cota in zip(axes, streets_to_plot.itertuples(), cotas):
+    _, axes = plt.subplots(1, len(cotas), figsize=(5 * len(cotas), 3.5), sharex=True, squeeze=False)
+    for ax, street, cota in zip(axes[0], streets_to_plot.itertuples(), cotas):
         ax.plot(cota, marker="")
         ax.plot(cota.where(slope.failing_mask(cota)), color=ACC["No accesible"], marker="", linewidth=2)
         ax.set_ylim(cota.min(), cota.min() + span)
@@ -56,4 +56,4 @@ def plot_profiles(slope, streets_to_plot):
             f"{street.geometry.length:.0f} m de largo, {cota.max() - cota.min():.1f} m de desnivel"
         )
         ax.set_xlabel("distancia desde el inicio de la calle (m)")
-    axes[0].set_ylabel("cota (m)")
+    axes[0][0].set_ylabel("cota (m)")
