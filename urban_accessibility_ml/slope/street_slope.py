@@ -84,6 +84,11 @@ class StreetSlope:
         return stretches
 
     @staticmethod
+    def total_slope(elevation, length):
+        """Slope (%) of the whole street, as its highest minus lowest elevation over its length (m)."""
+        return (elevation.max() - elevation.min()) / length * 100
+
+    @staticmethod
     def reason(table):
         """Why a street fails, as the number of stretch lengths that fail and the worst one."""
         failing = table[~table["cumple"]]

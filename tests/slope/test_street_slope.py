@@ -72,3 +72,8 @@ def test_run_returns_table_and_stretches(slope):
     assert results.loc[0, "longitud_m"] == 50
     assert results.loc[0, "cumple"]  # 5 % is under every limit
     assert stretches == []
+
+
+def test_total_slope_is_height_difference_over_length():
+    elevation = pd.Series([10.0, 10.5, 11.0, 10.8])
+    assert StreetSlope.total_slope(elevation, 50) == pytest.approx(2.0)
