@@ -34,3 +34,4 @@ nav:
       - "0.17 Importancia por perfil": notebooks/0.17-feature-importance-by-profile.ipynb
       - "0.18 Sensibilidad al ruido": notebooks/0.18-noise-sensitivity.ipynb
       - "0.19 Pendiente de las calles de Albacete (OS2)": notebooks/0.19-os2-pendiente-albacete.ipynb
+      - "0.20 Pendiente real frente al inventario (OS2)": notebooks/0.20-os2-comparacion-inventario.ipynb
