@@ -35,3 +35,5 @@ nav:
       - "0.18 Sensibilidad al ruido": notebooks/0.18-noise-sensitivity.ipynb
       - "0.19 Pendiente de las calles de Albacete (OS2)": notebooks/0.19-os2-pendiente-albacete.ipynb
       - "0.20 Pendiente real frente al inventario (OS2)": notebooks/0.20-os2-comparacion-inventario.ipynb
+      - "0.21 H7 con la pendiente del MDT02 (OS2)": notebooks/0.21-os2-h7-sustituir-pendiente.ipynb
+      - "0.22 H7 con la pendiente total (OS2)": notebooks/0.22-os2-h7-pendiente-total.ipynb
