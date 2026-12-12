@@ -37,6 +37,7 @@ dependencies = [
     "pytest",
     "python-dotenv",
     "rapidfuzz>=3.14.5",
+    "rasterio>=1.4.4",
     "ruff",
     "scikit-learn",
     "seaborn>=0.13.2",
