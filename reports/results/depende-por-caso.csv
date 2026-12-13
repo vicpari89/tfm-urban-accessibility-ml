@@ -1,0 +1,45 @@
+hipotesis,particion,perfil,conjunto,modelos_por_debajo,estado,causa,estado_arboles
+H1,cross_city,cognitiva,cartografico_aereo,,no refutada,,no refutada
+H1,cross_city,funcional,cartografico_aereo,logistic_regression;lightgbm,depende del modelo,regresión logística y árboles,depende del modelo
+H1,cross_city,global,cartografico_aereo,,no refutada,,no refutada
+H1,cross_city,sensorial,cartografico_aereo,logistic_regression;xgboost_balanced,depende del modelo,regresión logística y árboles,depende del modelo
+H1,mixed,cognitiva,cartografico_aereo,logistic_regression;random_forest;xgboost_balanced;lightgbm,refutada,,refutada
+H1,mixed,funcional,cartografico_aereo,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H1,mixed,global,cartografico_aereo,logistic_regression;xgboost_balanced,depende del modelo,regresión logística y árboles,depende del modelo
+H1,mixed,sensorial,cartografico_aereo,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H1,within_city,cognitiva,cartografico_aereo,,no refutada,,no refutada
+H1,within_city,funcional,cartografico_aereo,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H1,within_city,global,cartografico_aereo,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H1,within_city,sensorial,cartografico_aereo,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H2,cross_city,cognitiva,calle,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H2,cross_city,funcional,calle,,no refutada,,no refutada
+H2,cross_city,global,calle,lightgbm,depende del modelo,solo árboles,depende del modelo
+H2,cross_city,sensorial,calle,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H2,mixed,cognitiva,calle,,no refutada,,no refutada
+H2,mixed,funcional,calle,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H2,mixed,global,calle,,no refutada,,no refutada
+H2,mixed,sensorial,calle,,no refutada,,no refutada
+H2,within_city,cognitiva,calle,,no refutada,,no refutada
+H2,within_city,funcional,calle,,no refutada,,no refutada
+H2,within_city,global,calle,,no refutada,,no refutada
+H2,within_city,sensorial,calle,,no refutada,,no refutada
+H5,cross_city,cognitiva,combinado,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H5,cross_city,funcional,combinado,,no refutada,,no refutada
+H5,cross_city,global,combinado,lightgbm,depende del modelo,solo árboles,depende del modelo
+H5,cross_city,sensorial,combinado,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H5,mixed,cognitiva,combinado,,no refutada,,no refutada
+H5,mixed,funcional,combinado,logistic_regression,depende del modelo,solo regresión logística,no refutada
+H5,mixed,global,combinado,,no refutada,,no refutada
+H5,mixed,sensorial,combinado,,no refutada,,no refutada
+H5,within_city,cognitiva,combinado,,no refutada,,no refutada
+H5,within_city,funcional,combinado,,no refutada,,no refutada
+H5,within_city,global,combinado,,no refutada,,no refutada
+H5,within_city,sensorial,combinado,,no refutada,,no refutada
+H4,Albacete->Algeciras,cognitiva,completo,logistic_regression;random_forest;xgboost_balanced;lightgbm,refutada,,refutada
+H4,Albacete->Algeciras,funcional,completo,random_forest;xgboost_balanced;lightgbm,depende del modelo,solo árboles,refutada
+H4,Albacete->Algeciras,global,completo,logistic_regression;random_forest;xgboost_balanced;lightgbm,refutada,,refutada
+H4,Albacete->Algeciras,sensorial,completo,random_forest;xgboost_balanced;lightgbm,depende del modelo,solo árboles,refutada
+H4,Algeciras->Albacete,cognitiva,completo,xgboost_balanced;lightgbm,depende del modelo,solo árboles,depende del modelo
+H4,Algeciras->Albacete,funcional,completo,xgboost_balanced;lightgbm,depende del modelo,solo árboles,depende del modelo
+H4,Algeciras->Albacete,global,completo,xgboost_balanced,depende del modelo,solo árboles,depende del modelo
+H4,Algeciras->Albacete,sensorial,completo,random_forest;xgboost_balanced;lightgbm,depende del modelo,solo árboles,refutada
