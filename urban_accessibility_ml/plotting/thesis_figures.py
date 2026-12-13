@@ -24,6 +24,13 @@ from urban_accessibility_ml.hypotheses.f1_loss import save_f1_loss
 from urban_accessibility_ml.hypotheses.h3 import save_h3
 from urban_accessibility_ml.hypotheses.h4 import save_h4
 from urban_accessibility_ml.hypotheses.h6 import H6_PROFILES, TOP_K
+from urban_accessibility_ml.hypotheses.h7 import (
+    MDT02 as MDT02_H7,
+    REFERENCE as REFERENCE_H7,
+    VARIANTS as VARIANTS_H7,
+    h7_f1,
+    save_h7,
+)
 from urban_accessibility_ml.hypotheses.refutation import (
     CASES,
     HYPOTHESES,
@@ -665,6 +672,69 @@ def figure_h4(ratios: pd.DataFrame, matrix: str = "tuned") -> None:
     save(fig, "h4_cociente_entre_ciudades" + suffix)
 
 
+# -- Figures of H7 (6.6) ------------------------------------------------------------------------
+
+
+
+@body_figure
+def figure_h7_bars() -> None:
+    """Macro F1 of each variant of the slope, one bar per model (mean of the 4 profiles), in each set."""
+    fig, axes = plt.subplots(1, 2, figsize=(BODY_WIDTH, 3.6), sharey=True)
+    width = 0.2
+    for ax, feature_set in zip(axes, VARIANTS_H7):
+        variants = VARIANTS_H7[feature_set]
+        means = h7_f1(feature_set).groupby(["variante", "model"]).f1_macro.mean()
+        x = np.arange(len(variants))
+        for i, model in enumerate(MODELS):
+            values = [means[(variant, model)] for _, variant, _ in variants]
+            positions = x + (i - (len(MODELS) - 1) / 2) * width
+            ax.bar(
+                positions,
+                values,
+                width,
+                color=MODEL_COLORS[model],
+                edgecolor="white",
+                hatch=MODEL_HATCHES[model],
+                label=MODEL_LABELS[model],
+            )
+            for position, value in zip(positions, values):
+                _write_ratio_above_bar(ax, position, value)
+        ax.set_xticks(x, [label for _, _, label in variants])
+        ax.set_title(SET_LABELS[feature_set])
+        ax.set_ylim(0, 1.3)
+        ax.set_yticks(np.arange(0, 1.21, 0.2), [comma(t, 1) for t in np.arange(0, 1.21, 0.2)])
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("F1 macro")
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", ncol=4, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    save(fig, "h7_f1_por_variante")
+
+
+@body_figure
+def figure_h7_ratio() -> None:
+    """Ratio of macro F1 with the MDT02 slope over that with the inventory one, of the 16 cases (4 models by 4 profiles), in each set."""
+    fig, axes = plt.subplots(1, 2, figsize=(BODY_WIDTH, 3.2), sharey=True)
+    for ax, feature_set in zip(axes, VARIANTS_H7):
+        inventory, mdt02 = (REFERENCE_H7[feature_set], MDT02_H7[feature_set])
+        mean = h7_f1(feature_set).groupby(["variante", "model", "profile"]).f1_macro.mean()
+        ratio = (mean[mdt02] / mean[inventory]).unstack("profile").reindex(index=MODELS, columns=PROFILES)
+        image = ax.imshow(ratio.values, cmap=CMAP_SEC, vmin=CLEARLY_INFERIOR_RATIO, vmax=1.0, aspect="auto")
+        for i in range(ratio.shape[0]):
+            for j in range(ratio.shape[1]):
+                value = ratio.values[i, j]
+                ax.text(j, i, comma(value, 3), ha="center", va="center",
+                        color=text_on(image.cmap(image.norm(min(value, 1.0)))))
+        ax.set_xticks(range(len(PROFILES)), [PROFILE_LABELS[p] for p in PROFILES])
+        ax.set_yticks(range(len(MODELS)), [MODEL_LABELS[m] for m in MODELS])
+        ax.set_title(SET_LABELS[feature_set])
+        ax.tick_params(length=0)
+        ax.grid(False)
+    colorbar = fig.colorbar(image, ax=axes, pad=0.02)
+    colorbar.set_label(f"Cociente de F1 macro del MDT02\nrespecto a la original (color saturado en 1,0;\nel límite es {LIMIT[:-2]} %)")
+    save(fig, "h7_cociente_mdt02_inventario")
+
+
 # -- Figure of H6 (6.3) -------------------------------------------------------------------------
 
 H6_METHOD_TITLES = {"permutacion": "Permutación", "gini": "Gini", "shap": "SHAP"}
@@ -877,6 +947,9 @@ def main() -> None:
     figure_h6_ranking(pd.read_csv(RESULTS / "h6-ranking.csv"))
     figure_noise_loss(pd.read_csv(RESULTS / "ruido-perdida.csv"))
     figure_noise_loss_by_set(pd.read_csv(RESULTS / "ruido-perdida.csv"))
+    save_h7()
+    figure_h7_bars()
+    figure_h7_ratio()
 
 
 if __name__ == "__main__":

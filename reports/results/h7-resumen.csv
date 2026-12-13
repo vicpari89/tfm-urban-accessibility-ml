@@ -1,0 +1,8 @@
+variante,f1_macro_media,casos_mejoran,casos_empeoran,cambio_medio,conjunto
+original,0.9535532141563122,15,0,0.012397579963089309,completo
+MDT02,0.940411475684633,3,6,-0.0007441585085899358,completo
+sin pendiente,0.941155634193223,0,0,0.0,completo
+sin pendiente,0.8860046629673662,0,0,0.0,cartografico_aereo
+original,0.9108544551372035,16,0,0.024849792169837577,cartografico_aereo
+MDT02,0.875495194299318,1,15,-0.01050946866804807,cartografico_aereo
+MDT02 total,0.8778992340950864,3,13,-0.008105428872279656,cartografico_aereo
