@@ -1,0 +1,17 @@
+hipotesis,modelo,casos_por_debajo,casos
+H1,logistic_regression,9,12
+H1,random_forest,1,12
+H1,xgboost_balanced,3,12
+H1,lightgbm,2,12
+H2,logistic_regression,3,12
+H2,random_forest,0,12
+H2,xgboost_balanced,0,12
+H2,lightgbm,1,12
+H4,logistic_regression,2,8
+H4,random_forest,5,8
+H4,xgboost_balanced,8,8
+H4,lightgbm,7,8
+H5,logistic_regression,3,12
+H5,random_forest,0,12
+H5,xgboost_balanced,0,12
+H5,lightgbm,1,12

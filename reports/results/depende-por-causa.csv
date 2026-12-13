@@ -1,0 +1,13 @@
+hipotesis,causa,casos
+H1,solo regresión logística,5
+H1,solo árboles,0
+H1,regresión logística y árboles,3
+H2,solo regresión logística,3
+H2,solo árboles,1
+H2,regresión logística y árboles,0
+H4,solo regresión logística,0
+H4,solo árboles,6
+H4,regresión logística y árboles,0
+H5,solo regresión logística,3
+H5,solo árboles,1
+H5,regresión logística y árboles,0

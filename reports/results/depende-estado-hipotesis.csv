@@ -1,0 +1,25 @@
+hipotesis,modelos,estado
+H1,4 modelos,depende del modelo
+H1,3 árboles,depende del modelo
+H1,regresión logística,depende
+H1,random forest,depende
+H1,XGBoost,depende
+H1,LightGBM,depende
+H2,4 modelos,depende del modelo
+H2,3 árboles,depende del modelo
+H2,regresión logística,depende
+H2,random forest,no refutada
+H2,XGBoost,no refutada
+H2,LightGBM,depende
+H4,4 modelos,depende del modelo
+H4,3 árboles,depende del modelo
+H4,regresión logística,depende
+H4,random forest,depende
+H4,XGBoost,refutada
+H4,LightGBM,depende
+H5,4 modelos,depende del modelo
+H5,3 árboles,depende del modelo
+H5,regresión logística,depende
+H5,random forest,no refutada
+H5,XGBoost,no refutada
+H5,LightGBM,depende
