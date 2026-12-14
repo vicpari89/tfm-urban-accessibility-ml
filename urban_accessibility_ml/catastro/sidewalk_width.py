@@ -34,10 +34,10 @@ def point_widths(points, streets, blocks, street_id="referencia", search_distanc
 
 
 def compliance(points, reserve, minimum, margin, street_id="referencia"):
-    """Per street, `pct` of points whose width minus `reserve` reaches `minimum`, and `meets` if `pct` allows the `margin`."""
+    """Per street, `share` (0 to 1) of points whose width minus `reserve` reaches `minimum`, and `meets` if it allows the `margin`."""
     reaches = (points["width"] - reserve >= minimum).groupby(points[street_id])
-    pct = 100 * reaches.mean()
-    return pd.DataFrame({"pct": pct, "meets": pct >= 100 * (1 - margin)})
+    share = reaches.mean()
+    return pd.DataFrame({"share": share, "meets": share >= 1 - margin})
 
 
 def _direction(part, distance):

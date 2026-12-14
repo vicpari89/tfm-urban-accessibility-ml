@@ -28,7 +28,7 @@ def test_width_is_distance_to_block(width_points):
 
 def test_compliance_depends_on_reserve(width_points):
     assert compliance(width_points, 0.0, 1.8, 0.1).loc["A", "meets"]
-    assert compliance(width_points, 0.5, 1.8, 0.1).loc["A", "pct"] == 0
+    assert compliance(width_points, 0.5, 1.8, 0.1).loc["A", "share"] == 0
 
 
 def test_width_between_blocks():
