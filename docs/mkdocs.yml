@@ -13,7 +13,7 @@ plugins:
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
+  - Introducción a los notebooks: getting-started.md
   - Notebooks:
       - "0.01 Exploratorio Algeciras": notebooks/0.01-exploratory-analysis-algeciras.ipynb
       - "0.02 Exploratorio Albacete": notebooks/0.02-exploratory-analysis-albacete.ipynb
