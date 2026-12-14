@@ -39,3 +39,4 @@ nav:
       - "0.22 H7 con la pendiente total (OS2)": notebooks/0.22-os2-h7-porcentaje-incumplimiento.ipynb
       - "0.23 Los casos depende por tipo de modelo": notebooks/0.23-depende-por-causa.ipynb
       - "0.24 El documento del catastro": notebooks/0.24-catastro-contenido.ipynb
+      - "0.25 Anchura de las aceras con el catastro (OS2)": notebooks/0.25-catastro-anchura-tramos.ipynb
