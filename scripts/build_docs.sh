@@ -14,6 +14,14 @@ mkdir "$tmp/docs/notebooks"
 
 if [ "${EXECUTE:-1}" = 1 ]; then
     for nb in notebooks/0.*.ipynb; do
+        # The cadastre data cannot be redistributed (licence, clause 8): without it, keep the saved outputs
+        case "$nb" in *0.24-catastro*|*0.25-catastro*)
+            if [ ! -d data/external/catastro ]; then
+                echo ">>> No cadastre data, copying $nb without executing"
+                cp "$nb" "$tmp/docs/notebooks/"
+                continue
+            fi;;
+        esac
         echo ">>> Executing $nb"
         uv run jupyter nbconvert --to notebook --execute --output-dir "$tmp/docs/notebooks" "$nb"
     done
