@@ -1,2 +1,4 @@
 *.ipynb filter=nbstripout
 *.ipynb diff=ipynb
+notebooks/0.24-catastro-contenido.ipynb -filter
+notebooks/0.25-catastro-anchura-tramos.ipynb -filter
