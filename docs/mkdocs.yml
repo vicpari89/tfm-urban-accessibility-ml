@@ -40,3 +40,4 @@ nav:
       - "0.23 Los casos depende por tipo de modelo": notebooks/0.23-depende-por-causa.ipynb
       - "0.24 El documento del catastro": notebooks/0.24-catastro-contenido.ipynb
       - "0.25 Anchura de las aceras con el catastro (OS2)": notebooks/0.25-catastro-anchura-tramos.ipynb
+      - "0.26 H7 con la anchura del catastro, primeros pasos (OS2)": notebooks/0.26-os2-h7-anchura-diagnostico.ipynb
