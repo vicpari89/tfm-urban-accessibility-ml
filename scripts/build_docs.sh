@@ -12,8 +12,20 @@ cp -r docs/docs "$tmp/docs"
 cp docs/mkdocs.yml "$tmp/mkdocs.yml"
 mkdir "$tmp/docs/notebooks"
 
+# Notebooks that read the MDT02 sheets (CNIG, downloaded by hand, not in Zenodo). Without data/external/mdt02
+# (the CI) they are published as they are, without running.
+NEED_MDT02=(
+    notebooks/0.19-os2-pendiente-albacete.ipynb
+    notebooks/0.20-os2-comparacion-inventario.ipynb
+)
+
 if [ "${EXECUTE:-1}" = 1 ]; then
     for nb in notebooks/0.*.ipynb; do
+        if [[ " ${NEED_MDT02[*]} " == *" $nb "* ]] && [ ! -d data/external/mdt02 ]; then
+            echo ">>> Skipping $nb (no data/external/mdt02)"
+            cp "$nb" "$tmp/docs/notebooks/"
+            continue
+        fi
         echo ">>> Executing $nb"
         uv run jupyter nbconvert --to notebook --execute --output-dir "$tmp/docs/notebooks" "$nb"
     done

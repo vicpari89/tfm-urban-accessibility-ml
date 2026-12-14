@@ -29,7 +29,14 @@ jobs:
       - name: Install the project and the docs tools
         run: uv sync --all-groups
       - name: Download the raw data (restricted Zenodo record)
-        run: uv run python scripts/download_raw.py
+        run: |
+          for attempt in 1 2 3; do
+            if uv run python scripts/download_raw.py; then
+              exit 0
+            fi
+            [ "$attempt" -eq 3 ] && exit 1
+            sleep $((attempt * 30))
+          done
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
       - name: Build the dataset (data/interim and data/processed)
